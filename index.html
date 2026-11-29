@@ -131,10 +131,18 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 #m4-whatsapp.botao-whatsapp:focus-visible{outline:3px solid #075e54;outline-offset:3px}
 #m4-whatsapp.botao-whatsapp img{flex:none}
 #m4-whatsapp.botao-whatsapp:disabled{opacity:.5}
-</style><style>#ap-modal[hidden],#ap-pagina1[hidden],#ap-pagina2[hidden]{display:none!important}.ap-legal{background:#f8fbff;border:1px solid #d8e3ef;border-radius:9px;padding:18px;max-height:55vh;overflow:auto;line-height:1.6}.ap-legal p{margin:0 0 12px}#ap-itens td input{width:100%;box-sizing:border-box}</style></head><body><header><h1>🏗️ Sistema de Fiscalização de Obras SAJ</h1><small>Prefeitura de Santo Antônio de Jesus — BA • Gestão de fiscalização de obras</small></header><main><div class="warning"><strong>Versão de integração em testes.</strong> Esta tela conecta ao Supabase real. O embargo imediato e o Menu 2 dependem da execução dos dois arquivos SQL incluídos neste pacote. Permite corrigir dados cadastrais pelo Menu 3 após ativar a função SQL de edição. A exclusão definitiva é restrita ao administrador e exige dupla confirmação. Não cadastre dados fictícios em produção. O protótipo de demonstração continua separado e não envia dados fictícios.</div><section class="card" id="menu3-area" hidden><button type="button" class="secondary" id="m3-voltar">← Voltar ao painel</button><h2>7 — Pesquisar notificações, infrações e embargos</h2><p class="muted">Pesquisa nos registros do Supabase. Consulte obras embargadas sem liberação registrada e utilize Registrar retorno na fiscalização de sua equipe. Os resultados respeitam as permissões de acesso.</p><h3>Pesquisa de documentos</h3><label for="m3-termo">Busca por número, nome ou endereço</label><input id="m3-termo" type="search" name="pesquisa-documental-saj" autocomplete="new-password" readonly autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Número da notificação, auto, autuado ou endereço"><div class="m3-grid"><div><label for="m3-equipe">Filtro 1 — Equipe</label><select id="m3-equipe"><option value="">Todas as equipes</option></select></div><div><label for="m3-mes">Filtro 2 — Mês da notificação</label><input type="month" id="m3-mes"></div></div><label for="m3-situacao">Filtro 3 — Situação dos documentos</label><select id="m3-situacao"><option value="">Todas as situações</option><option value="notificada">Somente notificadas (sem infração ou embargo)</option><option value="infracao">Somente Auto de Infração (sem embargo)</option><option value="infracao_embargo">Com infração e embargo</option><option value="embargadas_pendentes">Obras embargadas — sem liberação registrada</option><option value="imediato">Embargo imediato</option><option value="interdicao">Interdição</option><option value="demolicao">Demolição (intimação demolitória)</option><option value="liberada">Obras liberadas</option><option value="processo">Notificações com processos administrativos</option></select><div><button type="button" id="m3-pesquisar">Pesquisar</button><button type="button" class="secondary" id="m3-limpar">Limpar filtros</button></div><p id="m3-status" class="muted" role="status" aria-live="polite"></p><section id="m3-demandas-resultados" style="margin:22px 0;padding:15px;border:1px solid #cbd9e6;border-radius:10px"><h3>Consultar demanda pelo protocolo</h3><label for="m3-protocolo">Número do protocolo da recepção</label><div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:8px 0 12px"><input id="m3-protocolo" type="text" inputmode="numeric" placeholder="Ex.: 1" style="flex:1;min-width:180px;margin:0"><button type="button" id="m3-buscar-protocolo">Buscar protocolo</button><button type="button" class="secondary" id="m3-limpar-protocolo">Limpar</button></div><p id="m3-demandas-status" class="muted"></p><div class="scroll"><table><thead><tr><th>Protocolo</th><th>Data</th><th>Endereço</th><th>Equipe</th><th>Prioridade</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="m3-demandas-linhas"></tbody></table></div></section><div class="scroll scroll-menu7-documentos"><table><thead><tr><th>Equipe</th><th>Documento</th><th>Tipo</th><th>Data</th><th>Autuado</th><th>Processo administrativo</th><th>Alvará de Construção</th><th>Auto de Infração</th><th>Auto de Embargo</th><th>Último retorno</th><th>Embargo imediato</th><th>Interdição</th><th>Intimação Demolitória</th><th>Ações</th></tr></thead><tbody id="m3-linhas"></tbody></table></div><div style="display:flex;justify-content:flex-end;margin:12px 0 18px"><button type="button" id="m3-imprimir" disabled>🖨 Imprimir resultado da pesquisa / Salvar PDF</button></div><section id="m3-editar-area" hidden><h3>Editar notificação</h3><p class="muted">Somente dados cadastrais podem ser corrigidos. Número, data, equipe, prazo e documentos permanecem protegidos. Todas as alterações são registradas com justificativa.</p><p id="m3-editar-identificacao"></p><form id="m3-editar-form"><div class="m3-edit-grid" id="m3-editar-campos"></div><div class="m3-wide"><label for="m3-editar-justificativa">Justificativa da alteração *</label><textarea id="m3-editar-justificativa" required minlength="10" maxlength="1000" placeholder="Explique por que o registro precisa ser corrigido."></textarea></div><button type="submit" id="m3-editar-salvar">Salvar alterações</button><button type="button" class="secondary" id="m3-editar-cancelar">Cancelar</button></form><p id="m3-editar-status" role="status" aria-live="polite"></p><section class="secao-form" id="m3-fotos-area"><h3>Registro fotográfico — adicionar imagens</h3><p class="muted">Anexe novas fotografias à notificação existente. As imagens serão comprimidas em WEBP e armazenadas no Supabase. Esta operação é independente de Salvar alterações cadastrais e não exige justificativa de correção.</p><div id="m3-fotos-lista"></div><button type="button" class="secondary" id="m3-fotos-adicionar">+ Adicionar fotografia</button><button type="button" id="m3-fotos-enviar">Enviar fotografias ao Supabase</button><p id="m3-fotos-status" role="status" aria-live="polite"></p></section></section><div id="m3-modal-fundo" hidden></div><section id="m3-detalhe" class="card" hidden role="dialog" aria-modal="true" aria-labelledby="m3-detalhe-titulo" tabindex="-1"><button class="secondary" id="m3-fechar-detalhe" type="button">✕ Fechar janela</button><h3 id="m3-detalhe-titulo">Notificação + autos e histórico</h3><div id="m3-detalhe-conteudo"></div></section></section><section class="card" id="login-area"><h2>Entrar no sistema</h2><form id="login-form"><label for="email">E-mail ou nome de usuário</label><input id="email" type="text" autocomplete="username" placeholder="E-mail, recepcao, juniorsaj ou madalenasaj" required><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required><button id="entrar" type="submit">Entrar</button></form><p id="login-status" role="status" aria-live="polite"></p></section><section class="card" id="app-area" hidden>
+</style><style>#ap-modal[hidden],#ap-pagina1[hidden],#ap-pagina2[hidden]{display:none!important}.ap-legal{background:#f8fbff;border:1px solid #d8e3ef;border-radius:9px;padding:18px;max-height:55vh;overflow:auto;line-height:1.6}.ap-legal p{margin:0 0 12px}#ap-itens td input{width:100%;box-sizing:border-box}</style>
+<style>
+ #menu10-area fieldset {min-width:0; margin:12px 0; padding:14px; border:1px solid #c6d7e6; border-radius:8px}
+ #menu10-area .m10-campos {padding:0; border:0}
+ #menu10-area legend {font-weight:700; color:#234666}
+ #menu10-area input, #menu10-area textarea, #menu10-area select {width:100%}
+ #menu10-area output {margin-left:8px}
+ #menu10-area .topo-modal {gap:12px; flex-wrap:wrap}
+</style></head><body><header><h1>🏗️ Sistema de Fiscalização de Obras SAJ</h1><small>Prefeitura de Santo Antônio de Jesus — BA • Gestão de fiscalização de obras</small></header><main><div class="warning"><strong>Versão de integração em testes.</strong> Esta tela conecta ao Supabase real. O embargo imediato e o Menu 2 dependem da execução dos dois arquivos SQL incluídos neste pacote. Permite corrigir dados cadastrais pelo Menu 3 após ativar a função SQL de edição. A exclusão definitiva é restrita ao administrador e exige dupla confirmação. Não cadastre dados fictícios em produção. O protótipo de demonstração continua separado e não envia dados fictícios.</div><section class="card" id="menu3-area" hidden><button type="button" class="secondary" id="m3-voltar">← Voltar ao painel</button><h2>7 — Pesquisar notificações, infrações e embargos</h2><p class="muted">Pesquisa nos registros do Supabase. Consulte obras embargadas sem liberação registrada e utilize Registrar retorno na fiscalização de sua equipe. Os resultados respeitam as permissões de acesso.</p><h3>Pesquisa de documentos</h3><label for="m3-termo">Busca por número, nome ou endereço</label><input id="m3-termo" type="search" name="pesquisa-documental-saj" autocomplete="new-password" readonly autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Número da notificação, auto, autuado ou endereço"><div class="m3-grid"><div><label for="m3-equipe">Filtro 1 — Equipe</label><select id="m3-equipe"><option value="">Todas as equipes</option></select></div><div><label for="m3-mes">Filtro 2 — Mês da notificação</label><input type="month" id="m3-mes"></div></div><label for="m3-situacao">Filtro 3 — Situação dos documentos</label><select id="m3-situacao"><option value="">Todas as situações</option><option value="notificada">Somente notificadas (sem infração ou embargo)</option><option value="infracao">Somente Auto de Infração (sem embargo)</option><option value="infracao_embargo">Com infração e embargo</option><option value="embargadas_pendentes">Obras embargadas — sem liberação registrada</option><option value="imediato">Embargo imediato</option><option value="interdicao">Interdição</option><option value="demolicao">Demolição (intimação demolitória)</option><option value="liberada">Obras liberadas</option><option value="processo">Notificações com processos administrativos</option></select><div><button type="button" id="m3-pesquisar">Pesquisar</button><button type="button" class="secondary" id="m3-limpar">Limpar filtros</button></div><p id="m3-status" class="muted" role="status" aria-live="polite"></p><section id="m3-demandas-resultados" style="margin:22px 0;padding:15px;border:1px solid #cbd9e6;border-radius:10px"><h3>Consultar demanda pelo protocolo</h3><label for="m3-protocolo">Número do protocolo da recepção</label><div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:8px 0 12px"><input id="m3-protocolo" type="text" inputmode="numeric" placeholder="Ex.: 1" style="flex:1;min-width:180px;margin:0"><button type="button" id="m3-buscar-protocolo">Buscar protocolo</button><button type="button" class="secondary" id="m3-limpar-protocolo">Limpar</button></div><p id="m3-demandas-status" class="muted"></p><div class="scroll"><table><thead><tr><th>Protocolo</th><th>Data</th><th>Endereço</th><th>Equipe</th><th>Prioridade</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="m3-demandas-linhas"></tbody></table></div></section><div class="scroll scroll-menu7-documentos"><table><thead><tr><th>Equipe</th><th>Documento</th><th>Tipo</th><th>Data</th><th>Autuado</th><th>Processo administrativo</th><th>Alvará de Construção</th><th>Auto de Infração</th><th>Auto de Embargo</th><th>Último retorno</th><th>Embargo imediato</th><th>Interdição</th><th>Intimação Demolitória</th><th>Ações</th></tr></thead><tbody id="m3-linhas"></tbody></table></div><div style="display:flex;justify-content:flex-end;margin:12px 0 18px"><button type="button" id="m3-imprimir" disabled>🖨 Imprimir resultado da pesquisa / Salvar PDF</button></div><section id="m3-editar-area" hidden><h3>Editar notificação</h3><p class="muted">Somente dados cadastrais podem ser corrigidos. Número, data, equipe, prazo e documentos permanecem protegidos. Todas as alterações são registradas com justificativa.</p><p id="m3-editar-identificacao"></p><form id="m3-editar-form"><div class="m3-edit-grid" id="m3-editar-campos"></div><div class="m3-wide"><label for="m3-editar-justificativa">Justificativa da alteração *</label><textarea id="m3-editar-justificativa" required minlength="10" maxlength="1000" placeholder="Explique por que o registro precisa ser corrigido."></textarea></div><button type="submit" id="m3-editar-salvar">Salvar alterações</button><button type="button" class="secondary" id="m3-editar-cancelar">Cancelar</button></form><p id="m3-editar-status" role="status" aria-live="polite"></p><section class="secao-form" id="m3-fotos-area"><h3>Registro fotográfico — adicionar imagens</h3><p class="muted">Anexe novas fotografias à notificação existente. As imagens serão comprimidas em WEBP e armazenadas no Supabase. Esta operação é independente de Salvar alterações cadastrais e não exige justificativa de correção.</p><div id="m3-fotos-lista"></div><button type="button" class="secondary" id="m3-fotos-adicionar">+ Adicionar fotografia</button><button type="button" id="m3-fotos-enviar">Enviar fotografias ao Supabase</button><p id="m3-fotos-status" role="status" aria-live="polite"></p></section></section><div id="m3-modal-fundo" hidden></div><section id="m3-detalhe" class="card" hidden role="dialog" aria-modal="true" aria-labelledby="m3-detalhe-titulo" tabindex="-1"><button class="secondary" id="m3-fechar-detalhe" type="button">✕ Fechar janela</button><h3 id="m3-detalhe-titulo">Notificação + autos e histórico</h3><div id="m3-detalhe-conteudo"></div></section></section><section class="card" id="login-area"><h2>Entrar no sistema</h2><form id="login-form"><label for="email">E-mail ou nome de usuário</label><input id="email" type="text" autocomplete="username" placeholder="E-mail, recepcao, juniorsaj ou madalenasaj" required><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required><button id="entrar" type="submit">Entrar</button></form><p id="login-status" role="status" aria-live="polite"></p></section><section class="card" id="app-area" hidden>
 <div class="painel-topo"><div><h2>🏗️ Painel de fiscalização</h2><p id="identificacao" class="muted"></p></div><div class="painel-selo">PREFEITURA MUNICIPAL<br>DE SANTO ANTÔNIO DE JESUS</div></div>
 <div class="painel-filtros"><div class="painel-busca"><label for="buscar-numero">Pesquisar pelo número da notificação</label><input id="buscar-numero" placeholder="Digite o número da notificação para localizar rapidamente"></div><div class="painel-equipe"><label for="painel-filtro-equipe">Filtrar por equipe</label><select id="painel-filtro-equipe"><option value="">Todas as equipes</option></select></div></div>
-<nav class="painel-navegacao" aria-label="Menus do sistema"><button type="button" class="ativo" aria-current="page">1 — Atualizações Recentes</button><button id="recepcao-abrir" type="button" hidden>Cadastrar Demandas</button><button id="abrir-cadastro" type="button">2 — Novas Notificações</button><button id="m2-abrir" type="button">3 — Consultar Prazos</button><button id="roteiro-abrir" type="button">4 — Roteiro da Equipe</button><button id="m4-abrir" type="button" hidden>5 — Relatório Gerencial</button><button id="m6-abrir" type="button" hidden>6 — Relatório de Multas</button><button id="m3-abrir" type="button">7 — Pesquisar Documentos</button><button id="acomp-abrir" type="button">9 — Acompanhamento de Obras Embargadas</button><button id="backup-abrir" type="button" hidden>8 — Backup do Sistema</button><button id="alterar-senha-abrir" class="secondary" type="button" hidden>🔐 Alterar minha senha</button><button id="auditoria-admin-abrir" class="secondary" type="button" hidden>📋 Auditoria administrativa</button><button id="sair" class="secondary" type="button">Sair</button></nav>
+<nav class="painel-navegacao" aria-label="Menus do sistema"><button type="button" class="ativo" aria-current="page">1 — Atualizações Recentes</button><button id="recepcao-abrir" type="button" hidden>Cadastrar Demandas</button><button id="abrir-cadastro" type="button">2 — Novas Notificações</button><button id="m2-abrir" type="button">3 — Consultar Prazos</button><button id="roteiro-abrir" type="button">4 — Roteiro da Equipe</button><button id="m4-abrir" type="button" hidden>5 — Relatório Gerencial</button><button id="m6-abrir" type="button" hidden>6 — Relatório de Multas</button><button id="m3-abrir" type="button">7 — Pesquisar Documentos</button><button id="acomp-abrir" type="button">9 — Acompanhamento de Obras Embargadas</button><button id="backup-abrir" type="button" hidden>8 — Backup do Sistema</button><button id="m10-abrir" type="button" hidden>10 — Cadastro de Multas</button><button id="alterar-senha-abrir" class="secondary" type="button" hidden>🔐 Alterar minha senha</button><button id="auditoria-admin-abrir" class="secondary" type="button" hidden>📋 Auditoria administrativa</button><button id="sair" class="secondary" type="button">Sair</button></nav>
 <section id="auditoria-admin-area" class="card" hidden style="margin:16px 0;border:2px solid #b9cddd"><h3>📋 Auditoria administrativa — Histórico geral</h3><p class="muted">Edições e exclusões de notificações; inclusões, edições e exclusões de autos, multas, retornos e processos realizados por administradores desde a ativação de cada auditoria.</p><div class="grid two"><div><label for="auditoria-filtro-admin">Administrador</label><select id="auditoria-filtro-admin"><option value="">Todos os administradores</option></select></div><div><label for="auditoria-filtro-tipo">Tipo de registro</label><select id="auditoria-filtro-tipo"><option value="">Todos os procedimentos</option><option value="notificacoes">Notificações</option><option value="autos_infracao">Autos de infração e multas</option><option value="autos_embargo">Autos de embargo</option><option value="autos_interdicao">Autos de interdição</option><option value="intimacoes_demolitorias">Intimações demolitórias</option><option value="retornos_fiscalizacao">Retornos de fiscalização</option><option value="processos_multa_menu6">Processos de multa — Menu 6</option></select></div><div><label for="auditoria-filtro-numero">Número da notificação</label><input id="auditoria-filtro-numero" placeholder="Digite parte do número"></div><div><label for="auditoria-filtro-data">Data do registro</label><input id="auditoria-filtro-data" type="date"></div></div><div style="margin-top:12px"><button type="button" id="auditoria-admin-atualizar">Atualizar histórico</button> <button type="button" class="secondary" id="auditoria-admin-limpar">Limpar filtros</button> <button type="button" class="secondary" id="auditoria-admin-fechar">Fechar</button></div><p id="auditoria-admin-status" role="status"></p><div class="scroll"><table><thead><tr><th>Data e hora</th><th>Administrador</th><th>Operação</th><th>Procedimento</th><th>Notificação</th><th>Detalhes</th></tr></thead><tbody id="auditoria-admin-linhas"></tbody></table></div><p class="muted">Consulta limitada aos 500 registros mais recentes. Os dados anteriores e novos ficam preservados no Supabase.</p></section><section id="alterar-senha-area" class="card" hidden style="margin:16px 0;border:2px solid #b9cddd"><h3>🔐 Alterar minha senha</h3><p class="muted">A nova senha será aplicada somente à sua conta. Use pelo menos 6 caracteres. Prefira combinar letras e números.</p><form id="alterar-senha-form"><label for="senha-atual-admin">Senha atual</label><input id="senha-atual-admin" type="password" autocomplete="current-password" required><label for="senha-nova-admin">Nova senha</label><input id="senha-nova-admin" type="password" autocomplete="new-password" minlength="6" required><label for="senha-confirmar-admin">Confirmar nova senha</label><input id="senha-confirmar-admin" type="password" autocomplete="new-password" minlength="6" required><button type="submit" id="alterar-senha-salvar">Salvar nova senha</button><button type="button" class="secondary" id="alterar-senha-cancelar">Cancelar</button></form><p id="alterar-senha-status" role="status" aria-live="polite"></p></section><div class="painel-lista-topo"><div><h3>Atualizações Recentes</h3><p class="muted">Acompanhamento das notificações cadastradas e suas situações. Consulta somente leitura.</p></div><button id="atualizar" type="button">↻ Atualizar lista</button></div>
 <p id="consulta-status" class="painel-contador" role="status" aria-live="polite"></p>
 <div class="scroll scroll-atualizacoes-recentes" role="region" aria-label="Lista de atualizações recentes com rolagem" tabindex="0"><table><thead><tr><th>Nº notificação</th><th>Data</th><th>Autuado</th><th>Endereço da obra</th><th>Equipe</th><th>Situação</th><th>Autos vinculados</th></tr></thead><tbody id="linhas"></tbody><tbody id="demandas-concluidas-recentes"></tbody></table></div>
@@ -185,8 +193,8 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 <section class="card" id="menu6-area" hidden>
 <button id="m6-voltar" type="button" class="secondary">← Voltar ao painel</button>
 <h2>6 — Relatório de Multas</h2>
-<p class="muted">Acesso exclusivo do administrador. Pesquise os Autos de Infração já registrados pelas equipes. O documento Word será implementado na próxima etapa.</p>
-<div class="grade-2"><div><label for="m6-busca">Notificação, autuado ou Auto de Infração</label><input id="m6-busca" placeholder="Digite para pesquisar"></div><div style="display:flex;align-items:end"><button type="button" id="m6-pesquisar">Pesquisar multas</button></div></div>
+<p class="muted">Acesso exclusivo do administrador. Pesquise multas de notificações e de autuações diretas para gerar o relatório.</p>
+<div class="grade-2"><div><label for="m6-busca">Notificação, autuado ou número do auto</label><input id="m6-busca" placeholder="Digite para pesquisar"></div><div style="display:flex;align-items:end"><button type="button" id="m6-pesquisar">Pesquisar multas</button></div></div>
 <p id="m6-status" role="status" aria-live="polite" class="muted"></p>
 <div class="scroll"><table><thead><tr><th>Notificação</th><th>Autuado</th><th>Auto de Infração</th><th>Multa</th><th>Processo</th><th>Ação</th></tr></thead><tbody id="m6-linhas"></tbody></table></div>
 <div id="m6-detalhes" hidden style="margin-top:18px;padding:18px;border:1px solid #d9e6f0;border-radius:12px">
@@ -267,6 +275,94 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 <button id="m2-buscar" type="button">Buscar notificações</button><button id="m2-enviar-roteiro" type="button">Adicionar selecionadas ao roteiro</button><p id="m2-status" role="status"></p>
 <div class="scroll scroll-menu3-prazos"><table><thead><tr><th>Notificação</th><th>Autuado</th><th>Local da obra</th><th>Bairro</th><th>Data da notificação</th><th>Prazo vigente</th><th>Situação</th><th>Último retorno</th><th>Prazo</th><th>Selecionar para roteiro</th></tr></thead><tbody id="m2-linhas"></tbody></table></div>
 </section>
+<section class="card" id="menu10-area" hidden>
+ <div class="topo-modal">
+  <h2>10 — Cadastro de Multas</h2>
+  <button id="m10-voltar" type="button" class="secondary">Voltar ao painel</button>
+ </div>
+ <p class="muted">Autuação direta, sem notificação prévia. Informe os valores aplicados em cada multa.</p>
+ <form id="m10-form">
+  <fieldset id="m10-campos" class="m10-campos">
+   <legend>Dados da autuação</legend>
+   <div class="m3-grid">
+    <label>Nome do autuado * <input name="nome_autuado" required></label>
+    <label>Equipe * <select id="m10-equipe" name="equipe_id" required></select></label>
+    <label>CPF/CNPJ <input name="cpf_cnpj"></label>
+    <label>RG <input name="rg"></label>
+    <label>Endereço da obra * <input name="endereco_obra" required></label>
+    <label>Bairro <input name="bairro"></label>
+    <label>Ponto de referência <input name="ponto_referencia"></label>
+    <label>Fiscal responsável <input name="fiscal_responsavel"></label>
+    <label>Detalhes técnicos <textarea name="detalhes_tecnicos" rows="3"></textarea></label>
+    <label>Observações <textarea name="observacoes" rows="3"></textarea></label>
+   </div>
+   <fieldset id="m10-fotos-local">
+    <legend>Fotografias do local da obra</legend>
+    <label>Selecionar fotografias <input type="file" name="fotos" accept="image/*" multiple></label>
+    <label>Descrição das fotografias <input name="descricao_foto"></label>
+   </fieldset>
+
+   <h3>Autos de infração e multas</h3>
+   <div id="m10-infracoes"></div>
+   <button id="m10-nova-infracao" class="secondary" type="button">Adicionar auto de infração</button>
+   <p><strong>Total das multas</strong> <output id="m10-total" aria-live="polite"></output></p>
+
+   <h3>Autos de embargo</h3>
+   <div id="m10-embargos"></div>
+   <button id="m10-novo-embargo" class="secondary" type="button">Adicionar auto de embargo</button>
+  </fieldset>
+  <button id="m10-salvar" type="submit">Salvar autuação</button>
+  <p id="m10-status" role="status"></p>
+ </form>
+</section>
+
+<template id="m10-modelo-infracao">
+ <fieldset>
+  <legend>Auto de infração</legend>
+  <div class="m3-grid">
+   <label>Nº do auto de infração * <input name="numero_auto" required></label>
+   <label>Data do auto * <input name="data_auto" type="date" required></label>
+   <label>Horário do auto * <input name="hora_auto" type="time" required></label>
+  </div>
+  <div class="m10-itens"></div>
+  <button type="button" class="secondary" data-multa>Adicionar multa neste auto</button>
+  <p><strong>Subtotal do auto</strong> <output></output></p>
+  <label>Fotografias do auto de infração <input name="fotos" type="file" accept="image/*" multiple></label>
+  <label>Descrição das fotografias <input name="descricao_foto"></label>
+  <button type="button" class="secondary" data-remover>Remover auto de infração</button>
+ </fieldset>
+</template>
+
+<template id="m10-modelo-multa">
+ <fieldset>
+  <legend>Multa</legend>
+  <div class="m3-grid">
+   <label>Natureza da infração * <input name="natureza_infracao" required></label>
+   <label>Código da infração * <input name="codigo_infracao" required></label>
+   <label>Artigo * <input name="artigo" required></label>
+   <label>Tipo de multa * <input name="tipo_multa" required></label>
+   <label>Valor da multa (R$) * <input name="valor_multa" inputmode="decimal" placeholder="0,00" maxlength="16" required></label>
+  </div>
+  <button type="button" class="secondary" data-remover>Remover multa</button>
+ </fieldset>
+</template>
+
+<template id="m10-modelo-embargo">
+ <fieldset>
+  <legend>Auto de embargo</legend>
+  <div class="m3-grid">
+   <label>Nº do auto de embargo * <input name="numero_auto" required></label>
+   <label>Data do auto * <input name="data_auto" type="date" required></label>
+   <label>Horário do auto * <input name="hora_auto" type="time" required></label>
+   <label>Tipo de embargo * <select name="tipo_embargo" required><option>Normal</option><option>Imediato</option></select></label>
+  </div>
+  <label>Motivo do embargo * <textarea name="motivo" rows="2" required></textarea></label>
+  <label>Fotografias do auto de embargo <input name="fotos" type="file" accept="image/*" multiple></label>
+  <label>Descrição das fotografias <input name="descricao_foto"></label>
+  <button type="button" class="secondary" data-remover>Remover auto de embargo</button>
+ </fieldset>
+</template>
+
 <section class="card" id="acomp-area" hidden>
 <button type="button" class="secondary" id="acomp-voltar">← Voltar ao painel</button>
 <h2>9 — Acompanhamento de Obras Embargadas</h2>
@@ -390,16 +486,22 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </section>
 <button type="submit" id="salvar-notificacao">Salvar procedimento no Supabase</button><button type="button" class="secondary" id="cancelar-cadastro">Cancelar</button>
 </form><p id="cadastro-status" role="status" aria-live="polite"></p>
-</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
+</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js"></script><script>
 'use strict';
 const URL_PROJETO='https://icnwokjhethxdvqghwyj.supabase.co';
 const CHAVE_PUBLICA='sb_publishable_pgrCDDtYi2-cL7yNOsyagQ_x1g0P2zp';
 const $=id=>document.getElementById(id);
 let cliente=null;let perfilAtual=null;let usuarioAtual=null;let equipesAtuais=[];
 function status(id,msg,erro=false){const el=$(id);el.textContent=msg;el.className=erro?'error':'muted'}
+function gruposAssinaturasFiscais(equipe,conjunta=false){
+ return [
+  ['Equipe A',[['Maria Gerusa Santos Mercês','775'],['Francisco Correia Filho','1645']]],
+  ['Equipe B',[['Celso Luiz Francisco dos Santos','1608'],['Gerson Bomfim Lima','1646']]]
+ ].filter(([nome])=>conjunta||equipe.toLowerCase().includes(nome.toLowerCase()));
+}
 function erroTexto(e){return e?.message||'Falha desconhecida';}
 function celula(tr,valor){const td=document.createElement('td');td.textContent=String(valor??'—');tr.appendChild(td)}
-async function mostrarSessao(){const {data:{session},error}=await cliente.auth.getSession();if(error)throw error;if(!session){$('login-area').hidden=false;$('app-area').hidden=true;$('recepcao-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('menu4-area').hidden=true;$('roteiro-area').hidden=true;$('m4-abrir').hidden=true;$('m6-abrir').hidden=true;$('backup-abrir').hidden=true;$('backup-area').hidden=true;$('menu6-area').hidden=true;perfilAtual=null;usuarioAtual=null;m3LimparPesquisaAoTrocarConta();return}const {data:perfil,error:pe}=await cliente.from('perfis').select('nome,perfil,equipe_id,ativo').eq('id',session.user.id).maybeSingle();if(pe)throw pe;if(!perfil||!perfil.ativo){await cliente.auth.signOut();throw new Error('Usuário sem perfil ativo. Solicite acesso ao administrador.')}if(usuarioAtual?.id!==session.user.id)m3LimparPesquisaAoTrocarConta();perfilAtual=perfil;usuarioAtual=session.user;let equipe='Sem equipe';if(perfil.equipe_id!=null){const {data:eq,error:ee}=await cliente.from('equipes').select('nome').eq('id',perfil.equipe_id).maybeSingle();if(ee)throw ee;equipe=eq?.nome||'Equipe não encontrada'}$('alterar-senha-abrir').hidden=perfil.perfil!=='administrador';$('auditoria-admin-abrir').hidden=perfil.perfil!=='administrador';$('auditoria-admin-area').hidden=true;$('alterar-senha-area').hidden=true;$('identificacao').textContent=`${perfil.nome} • ${perfil.perfil} • ${equipe}`;await carregarEquipes();$('login-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('roteiro-area').hidden=true;$('app-area').hidden=false;$('menu4-area').hidden=true;$('recepcao-area').hidden=true;$('m4-abrir').hidden=perfil.perfil!=='administrador';$('m6-abrir').hidden=perfil.perfil!=='administrador';$('backup-abrir').hidden=perfil.perfil!=='administrador';$('backup-area').hidden=true;const rec=perfil.perfil==='recepcionista';$('recepcao-abrir').hidden=!(rec||perfil.perfil==='administrador');$('abrir-cadastro').hidden=rec;$('m2-abrir').hidden=rec;$('roteiro-abrir').hidden=rec;$('painel-demandas-recepcao').hidden=false;await consultar();await carregarDemandasSAJ()}
+async function mostrarSessao(){const {data:{session},error}=await cliente.auth.getSession();if(error)throw error;if(!session){$('login-area').hidden=false;$('app-area').hidden=true;$('recepcao-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('menu4-area').hidden=true;$('roteiro-area').hidden=true;$('m4-abrir').hidden=true;$('m6-abrir').hidden=true;$('backup-abrir').hidden=true;$('backup-area').hidden=true;$('menu6-area').hidden=true;perfilAtual=null;usuarioAtual=null;autuacoesDiretas.atualizarSessao();m3LimparPesquisaAoTrocarConta();return}const {data:perfil,error:pe}=await cliente.from('perfis').select('nome,perfil,equipe_id,ativo').eq('id',session.user.id).maybeSingle();if(pe)throw pe;if(!perfil||!perfil.ativo){await cliente.auth.signOut();throw new Error('Usuário sem perfil ativo. Solicite acesso ao administrador.')}if(usuarioAtual?.id!==session.user.id)m3LimparPesquisaAoTrocarConta();perfilAtual=perfil;usuarioAtual=session.user;let equipe='Sem equipe';if(perfil.equipe_id!=null){const {data:eq,error:ee}=await cliente.from('equipes').select('nome').eq('id',perfil.equipe_id).maybeSingle();if(ee)throw ee;equipe=eq?.nome||'Equipe não encontrada'}$('alterar-senha-abrir').hidden=perfil.perfil!=='administrador';$('auditoria-admin-abrir').hidden=perfil.perfil!=='administrador';$('auditoria-admin-area').hidden=true;$('alterar-senha-area').hidden=true;$('identificacao').textContent=`${perfil.nome} • ${perfil.perfil} • ${equipe}`;await carregarEquipes();autuacoesDiretas.atualizarSessao();$('login-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('roteiro-area').hidden=true;$('app-area').hidden=false;$('menu4-area').hidden=true;$('recepcao-area').hidden=true;$('m4-abrir').hidden=perfil.perfil!=='administrador';$('m6-abrir').hidden=perfil.perfil!=='administrador';$('backup-abrir').hidden=perfil.perfil!=='administrador';$('backup-area').hidden=true;const rec=perfil.perfil==='recepcionista';$('recepcao-abrir').hidden=!(rec||perfil.perfil==='administrador');$('abrir-cadastro').hidden=rec;$('m2-abrir').hidden=rec;$('roteiro-abrir').hidden=rec;$('painel-demandas-recepcao').hidden=false;await consultar();await carregarDemandasSAJ()}
 let consultaPainelVersao=0;
 async function consultar(){
  const versao=++consultaPainelVersao;
@@ -1165,21 +1267,46 @@ function m3ImprimirPesquisa(){
  aba.document.open();aba.document.write(html);aba.document.close();aba.focus();setTimeout(()=>aba.print(),400);
 }
 $('m3-imprimir').addEventListener('click',m3ImprimirPesquisa);
-async function m3Pesquisar(){if(!cliente||!usuarioAtual)return;status('m3-status','Pesquisando...');$('m3-imprimir').disabled=true;$('m3-linhas').replaceChildren();m3FecharDetalhes();$('m3-editar-area').hidden=true;try{
+let m3PesquisaVersao=0;
+async function m3Pesquisar(){if(!cliente||!usuarioAtual)return;const versao=++m3PesquisaVersao,usuario=usuarioAtual.id;
+ const termo=m3Texto($('m3-termo').value.trim()),eq=$('m3-equipe').value,mes=$('m3-mes').value,sit=$('m3-situacao').value;
+ status('m3-status','Pesquisando...');$('m3-imprimir').disabled=true;$('m3-linhas').replaceChildren();m3FecharDetalhes();$('m3-editar-area').hidden=true;try{
  const {data,error}=await cliente.from('notificacoes').select('*').order('data_notificacao',{ascending:false}).limit(1000);if(error)throw error;
  let registros=data||[]; // Consulta liberada para ambas as equipes; edição permanece restrita por equipe.
  const ids=registros.map(r=>r.id);const tabelas=['autos_infracao','autos_embargo','autos_interdicao','intimacoes_demolitorias','retornos_fiscalizacao'];const colecoes={};for(const t of tabelas)colecoes[t]=[];
  for(let i=0;i<ids.length;i+=100){const lote=ids.slice(i,i+100);if(!lote.length)continue;const resultados=await Promise.all(tabelas.map(t=>cliente.from(t).select('*').in('notificacao_id',lote).limit(1000)));for(let j=0;j<tabelas.length;j++){if(resultados[j].error)throw resultados[j].error;colecoes[tabelas[j]].push(...(resultados[j].data||[]))}}
  const porId={};for(const t of tabelas){porId[t]=new Map();for(const item of colecoes[t]){if(!porId[t].has(item.notificacao_id))porId[t].set(item.notificacao_id,[]);porId[t].get(item.notificacao_id).push(item)}}
- const termo=m3Texto($('m3-termo').value.trim()),eq=$('m3-equipe').value,mes=$('m3-mes').value,sit=$('m3-situacao').value;
- m3Registros=registros.map(n=>({n,ai:porId.autos_infracao.get(n.id)||[],ae:porId.autos_embargo.get(n.id)||[],inter:porId.autos_interdicao.get(n.id)||[],demo:porId.intimacoes_demolitorias.get(n.id)||[],ret:porId.retornos_fiscalizacao.get(n.id)||[]})).filter(r=>{
+ const resultado=registros.map(n=>({n,ai:porId.autos_infracao.get(n.id)||[],ae:porId.autos_embargo.get(n.id)||[],inter:porId.autos_interdicao.get(n.id)||[],demo:porId.intimacoes_demolitorias.get(n.id)||[],ret:porId.retornos_fiscalizacao.get(n.id)||[]})).filter(r=>{
  const n=r.n;if(eq&&String(n.equipe_id)!==eq)return false;if(mes&&!String(n.data_notificacao||'').startsWith(mes))return false;
  if(termo&&!m3Texto([n.numero_notificacao,n.nome_autuado,n.endereco_obra,...r.ai.map(x=>x.numero_auto),...r.ae.map(x=>x.numero_auto),...r.inter.map(x=>x.numero_auto),...r.demo.map(x=>x.numero_auto)].join(' ')).includes(termo))return false;
  const imediato=m3Texto(n.tipo_procedimento).includes('imediato'),liberada=m3Texto(n.situacao).includes('liberad')||r.ret.some(x=>m3Texto(x.tipo_retorno).includes('liberad')||m3Texto(x.acao).includes('liberad')); 
  return !sit||(sit==='notificada'&&!r.ai.length&&!r.ae.length)||(sit==='infracao'&&r.ai.length&&!r.ae.length)||(sit==='infracao_embargo'&&r.ai.length&&r.ae.length)||(sit==='embargadas_pendentes'&&r.ae.length&&!liberada)||(sit==='imediato'&&imediato)||(sit==='interdicao'&&r.inter.length)||(sit==='demolicao'&&r.demo.length)||(sit==='liberada'&&liberada)||(sit==='processo'&&!!n.numero_processo);
  });
- const nomes=new Map(equipesAtuais.map(e=>[String(e.id),e.nome]));for(const r of m3Registros){const n=r.n,tr=document.createElement('tr');[n.id==='ce5383eb-712b-4d55-b9b1-02a73528f3d6'?'Equipe A e Equipe B':nomes.get(String(n.equipe_id))||n.equipe_id,n.numero_notificacao,'Notificação',m2Format(n.data_notificacao),n.nome_autuado,n.numero_processo,n.numero_alvara,m3Docs(r.ai),m3Docs(r.ae),r.ret.length?m2Format([...r.ret].map(x=>x.data_retorno).filter(Boolean).sort().at(-1)):'—',m3Texto(n.tipo_procedimento).includes('imediato')?'Sim':'Não',r.inter.length?'Sim':'Não',r.demo.length?'Sim':'Não'].forEach(v=>celula(tr,m3Valor(v)));const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver notificação + autos';b.addEventListener('click',()=>m3Detalhes(r));td.className='m3-action-buttons';td.append(b);const podeEditar=perfilAtual.perfil==='administrador'||(perfilAtual.perfil==='fiscal'&&String(n.equipe_id)===String(perfilAtual.equipe_id));if(podeEditar){const retorno=document.createElement('button');retorno.type='button';retorno.textContent='Registrar retorno';retorno.addEventListener('click',()=>{m2Abrir(n,'menu7')});td.append(retorno)}if(podeEditar){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Editar notificação';edit.addEventListener('click',()=>m3Editar(r));td.append(edit)}if(perfilAtual.perfil==='administrador'){const del=document.createElement('button');del.type='button';del.textContent='Excluir notificação';del.style.cssText='background:#a21d25;color:white';del.addEventListener('click',()=>m3ExcluirNotificacao(r,del));td.append(del)}tr.append(td);$('m3-linhas').append(tr)}$('m3-imprimir').disabled=!m3Registros.length;status('m3-status',`${m3Registros.length} registro(s) encontrado(s).${registros.length>=1000?' Consulta limitada a 1.000 notificações; refine os filtros.':''}`)
- }catch(e){status('m3-status',erroTexto(e),true)}}
+ let avisoDiretas='';
+ if(['','infracao_embargo','embargadas_pendentes','imediato'].includes(sit)){
+  try{
+   const diretas=await autuacoesDiretas.listar(eq);
+   resultado.push(...diretas.filter(d=>d.embargos.length && (!mes||d.data.startsWith(mes)) &&
+    (sit!=='imediato'||d.embargos.some(a=>a.tipo_embargo==='Imediato')) && autuacoesDiretas.corresponde(d,termo))
+    .map(d=>({direta:d})));
+   resultado.sort((a,b)=>String(b.direta?.data||b.n.data_notificacao||'').localeCompare(String(a.direta?.data||a.n.data_notificacao||'')));
+  }catch(e){avisoDiretas=' Falha ao consultar autuações diretas: '+erroTexto(e);}
+ }
+ if(versao!==m3PesquisaVersao||usuario!==usuarioAtual?.id)return;
+ m3Registros=resultado;
+ const nomes=new Map(equipesAtuais.map(e=>[String(e.id),e.nome]));
+ for(const r of m3Registros){
+  if(r.direta){
+   const d=r.direta,tr=document.createElement('tr');
+   [nomes.get(String(d.equipe_id))||d.equipe_id,'—','Autuação direta',m2Format(d.data),d.nome_autuado,'—','—',
+    m3Docs(d.infracoes),m3Docs(d.embargos),'—',d.embargos.some(a=>a.tipo_embargo==='Imediato')?'Sim':'Não','Não','Não']
+    .forEach(v=>celula(tr,m3Valor(v)));
+   const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver autuação + autos';
+   b.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(d,'m3-status'));td.append(b);tr.append(td);$('m3-linhas').append(tr);
+   continue;
+  }
+  const n=r.n,tr=document.createElement('tr');[n.id==='ce5383eb-712b-4d55-b9b1-02a73528f3d6'?'Equipe A e Equipe B':nomes.get(String(n.equipe_id))||n.equipe_id,n.numero_notificacao,'Notificação',m2Format(n.data_notificacao),n.nome_autuado,n.numero_processo,n.numero_alvara,m3Docs(r.ai),m3Docs(r.ae),r.ret.length?m2Format([...r.ret].map(x=>x.data_retorno).filter(Boolean).sort().at(-1)):'—',m3Texto(n.tipo_procedimento).includes('imediato')?'Sim':'Não',r.inter.length?'Sim':'Não',r.demo.length?'Sim':'Não'].forEach(v=>celula(tr,m3Valor(v)));const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver notificação + autos';b.addEventListener('click',()=>m3Detalhes(r));td.className='m3-action-buttons';td.append(b);const podeEditar=perfilAtual.perfil==='administrador'||(perfilAtual.perfil==='fiscal'&&String(n.equipe_id)===String(perfilAtual.equipe_id));if(podeEditar){const retorno=document.createElement('button');retorno.type='button';retorno.textContent='Registrar retorno';retorno.addEventListener('click',()=>{m2Abrir(n,'menu7')});td.append(retorno)}if(podeEditar){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Editar notificação';edit.addEventListener('click',()=>m3Editar(r));td.append(edit)}if(perfilAtual.perfil==='administrador'){const del=document.createElement('button');del.type='button';del.textContent='Excluir notificação';del.style.cssText='background:#a21d25;color:white';del.addEventListener('click',()=>m3ExcluirNotificacao(r,del));td.append(del)}tr.append(td);$('m3-linhas').append(tr)}$('m3-imprimir').disabled=!m3Registros.length;status('m3-status',`${m3Registros.length} registro(s) encontrado(s).${registros.length>=1000?' Consulta limitada a 1.000 notificações; refine os filtros.':''}${avisoDiretas}`,Boolean(avisoDiretas))
+ }catch(e){if(versao===m3PesquisaVersao&&usuario===usuarioAtual?.id)status('m3-status',erroTexto(e),true)}}
 const m3CamposEditaveis=[['nome_autuado','Nome do autuado',true],['cpf_cnpj','CPF/CNPJ'],['rg','RG'],['endereco_obra','Endereço da obra',true],['bairro','Bairro'],['fiscal_responsavel','Fiscal responsável'],['numero_processo','Processo administrativo'],['numero_alvara','Alvará de construção'],['descricao_ocorrencia','Descrição da ocorrência',false,true],['observacoes','Observações da notificação',false,true]];
 let m3Editando=null;
 async function m3ExcluirNotificacao(r,botao){
@@ -1353,7 +1480,7 @@ async function m3ImprimirIndividual(r){
  const orig=await fotos(consultas[0],true), retornos=await fotos(consultas[1],false);
  const conjunta=String(n.numero_notificacao||'').trim()==='371/2026'||String(n.id)==='ce5383eb-712b-4d55-b9b1-02a73528f3d6';
  const equipeRelatorio=conjunta?'Equipe A e Equipe B':equipesAtuais.find(e=>String(e.id)===String(n.equipe_id))?.nome||'Equipe não identificada';
- const gruposFiscais=[['Equipe A',[['Maria Gerusa Santos Mercês','775'],['Francisco Correia Filho','1645']]],['Equipe B',[['Celso Luiz Francisco dos Santos','1608'],['Gerson Bomfim Lima','1646']]]].filter(([nome])=>conjunta||equipeRelatorio.toLowerCase().includes(nome.toLowerCase()));
+ const gruposFiscais=gruposAssinaturasFiscais(equipeRelatorio,conjunta);
  const assinaturasRelatorio='<section class="assinaturas-relatorio"><h2>8. Assinaturas das equipes responsáveis — '+esc(equipeRelatorio)+'</h2>'+(gruposFiscais.length?gruposFiscais.map(([equipe,fiscais])=>'<h3 style="font-size:11pt;text-align:center;margin:12px 0 0">'+esc(equipe)+'</h3><div class="assinaturas-grid">'+fiscais.map(([nome,mat])=>'<div class="assinatura-fiscal"><strong>'+esc(nome)+'</strong><div>Fiscal de Obras — Matrícula '+esc(mat)+'</div></div>').join('')+'</div>').join(''):'<div class="assinatura-fiscal">Fiscal responsável — '+esc(equipeRelatorio)+'</div>')+'</section>';
  const multasInformadas=ai.filter(x=>x.valor_multa!==null&&x.valor_multa!==undefined&&x.valor_multa!==''&&Number.isFinite(Number(x.valor_multa)));const total=multasInformadas.reduce((a,x)=>a+Math.round(Number(x.valor_multa)*100),0)/100;
  const autos=x=>[['Número',x.numero_auto||x.numero_documento||x.numero_intimacao],['Data',dt(x.data_auto||x.data_documento)],['Horário',x.hora_auto],['Código',x.codigo_infracao],['Artigo',x.artigo],['Natureza da infração',x.natureza_infracao],['Motivo',x.motivo_embargo||x.justificativa||x.motivo],['Situação',x.situacao_obra],['Multa',x.valor_multa!=null?moeda(x.valor_multa):null],['Observações',x.observacoes]];
@@ -1466,7 +1593,7 @@ $('auditoria-admin-abrir').addEventListener('click',()=>{if(perfilAtual?.perfil!
 $('auditoria-admin-fechar').addEventListener('click',()=>{$('auditoria-admin-area').hidden=true;});
 $('auditoria-admin-atualizar').addEventListener('click',atualizarAuditoriaAdmin);
 $('login-form').addEventListener('submit',async ev=>{ev.preventDefault();$('entrar').disabled=true;status('login-status','Entrando...');try{const {error}=await cliente.auth.signInWithPassword({email:(({recepcao:'recepcaoseinfrasaj@outlook.com',juniorsaj:'juniorsaj@acesso.invalid',madalenasaj:'madalenasaj@acesso.invalid'})[$('email').value.trim().toLowerCase()]||$('email').value.trim()),password:$('senha').value});if(error)throw error;$('senha').value='';await mostrarSessao();status('login-status','')}catch(e){status('login-status',erroTexto(e),true)}finally{$('entrar').disabled=false}});
-$('painel-filtro-equipe').addEventListener('change',()=>consultar());$('buscar-numero').addEventListener('input',()=>consultar());$('atualizar').addEventListener('click',()=>consultar());$('sair').addEventListener('click',async()=>{await cliente.auth.signOut();m3LimparPesquisaAoTrocarConta();$('app-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('menu4-area').hidden=true;$('m4-abrir').hidden=true;$('login-area').hidden=false;$('recepcao-area').hidden=true;perfilAtual=null;usuarioAtual=null;status('login-status','Sessão encerrada.')});
+$('painel-filtro-equipe').addEventListener('change',()=>consultar());$('buscar-numero').addEventListener('input',()=>consultar());$('atualizar').addEventListener('click',()=>consultar());$('sair').addEventListener('click',async()=>{await cliente.auth.signOut();m3LimparPesquisaAoTrocarConta();$('app-area').hidden=true;$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('menu3-area').hidden=true;$('menu4-area').hidden=true;$('m4-abrir').hidden=true;$('login-area').hidden=false;$('recepcao-area').hidden=true;perfilAtual=null;usuarioAtual=null;autuacoesDiretas.atualizarSessao();status('login-status','Sessão encerrada.')});
 (async()=>{if(!window.supabase){status('login-status','Não foi possível carregar a biblioteca Supabase. Verifique sua internet.',true);return}try{cliente=window.supabase.createClient(URL_PROJETO,CHAVE_PUBLICA,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});await mostrarSessao()}catch(e){status('login-status',erroTexto(e),true)}})();
 </script>
 <script>
@@ -1776,6 +1903,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
  let registros=[];
  let selecionado=null;
  let detalhesSelecionados=null;
+ let pesquisaVersao=0;
  const tiposFotos=[["foto_local_obra","Foto do local da obra"],["foto_notificacao","Foto da notificação"],["foto_auto_infracao","Foto do Auto de Infração"],["foto_auto_embargo","Foto do Auto de Embargo"]];
  const arquivosFoto=new Map();
  const URLsFoto=new Map();
@@ -1785,7 +1913,10 @@ el('m4-whatsapp').addEventListener('click',()=>{
  async function pesquisar(){
   if(perfilAtual?.perfil!=='administrador'||!perfilAtual.ativo){mensagem('Acesso exclusivo do administrador.',true);return}
   get('m6-linhas').replaceChildren();get('m6-detalhes').hidden=true;selecionado=null;limparFotos();mensagem('Consultando o Supabase...');
-  const {data,error}=await cliente.rpc('pesquisar_multas_menu6',{p_busca:get('m6-busca').value.trim()||null});
+  const termo=get('m6-busca').value.trim(),versao=++pesquisaVersao,usuario=usuarioAtual.id;
+  const atual=()=>versao===pesquisaVersao&&usuario===usuarioAtual?.id;
+  const {data,error}=await cliente.rpc('pesquisar_multas_menu6',{p_busca:termo||null});
+  if(!atual())return;
   if(error){mensagem('Não foi possível consultar: '+erroTexto(error),true);return}
   registros=data||[];
   for(const [indice,r] of registros.entries()){
@@ -1794,7 +1925,21 @@ el('m4-whatsapp').addEventListener('click',()=>{
    const td=document.createElement('td'),botao=document.createElement('button');botao.type='button';botao.textContent='Selecionar';
    botao.addEventListener('click',()=>selecionar(indice));td.append(botao);tr.append(td);get('m6-linhas').append(tr);
   }
-  mensagem(registros.length+' Auto(s) de Infração encontrado(s).');
+  try{
+   const diretas=(await autuacoesDiretas.listar()).filter(d=>d.total>0&&autuacoesDiretas.corresponde(d,termo));
+   if(!atual())return;
+   for(const d of diretas){
+    const tr=document.createElement('tr'),td=document.createElement('td');
+    ['Autuação direta',d.nome_autuado,d.infracoes.map(a=>a.numero_auto).join(', '),autuacoesDiretas.moeda(d.total),'—'].forEach(v=>celula(tr,v));
+    const ver=document.createElement('button'),word=document.createElement('button');
+    ver.type=word.type='button';ver.className='secondary';ver.textContent='Ver relatório / PDF';word.textContent='Gerar Word (.docx)';
+    ver.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(d,'m6-status'));
+    word.addEventListener('click',()=>gerarWordDireta(d,word));
+    td.className='m3-action-buttons';td.append(ver,word);tr.append(td);get('m6-linhas').append(tr);
+   }
+   mensagem(registros.length+' auto(s) com notificação e '+diretas.length+' autuação(ões) direta(s) encontrada(s).');
+  }catch(e){if(atual())mensagem(registros.length+' auto(s) com notificação. Falha ao consultar autuações diretas: '+erroTexto(e),true);}
+
  }
  async function selecionar(indice){
   const r=registros[indice];if(!r)return;
@@ -1966,6 +2111,54 @@ el('m4-whatsapp').addEventListener('click',()=>{
   const scale=Math.min(1,310/w,420/h),cx=Math.round(w*scale*9525),cy=Math.round(h*scale*9525);
   return {id,ext,bytes:new Uint8Array(await blob.arrayBuffer()),cx,cy};
  }
+ function baixarWord(body,imgs,referencia){
+   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1100" w:right="1000" w:bottom="950" w:left="1150" w:header="708" w:footer="708"/></w:sectPr></w:body></w:document>`;
+   const types=`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+   const rels=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+   const imgRels=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${imgs.map(im=>`<Relationship Id="rId${im.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${im.id}.${im.ext}"/>`).join('')}</Relationships>`;
+   const files=[['[Content_Types].xml',types],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',imgRels],...imgs.map(im=>[`word/media/image${im.id}.${im.ext}`,im.bytes])];
+   const blob=zipDocx(files),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='RELATORIO_MULTA_'+String(referencia||'SAJ').replace(/[^a-z0-9_-]/gi,'_')+'.docx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+ async function gerarWordDireta(d,botao){
+  if(perfilAtual?.perfil!=='administrador'||!perfilAtual.ativo)return;
+  botao.disabled=true;
+  mensagem('Montando o relatório da autuação direta…');
+  try{
+   const campos=pares=>pares.map(([chave,valor])=>wordCampo(chave,valor)).join('');
+   const ad=autuacoesDiretas;
+   let body=wordPar('PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS – BA',{center:true,bold:true})+
+    wordPar('SECRETARIA MUNICIPAL DE INFRAESTRUTURA',{center:true,bold:true})+
+    wordHeading('Autuação direta')+campos(ad.identificacao(d))+wordHeading('Autos de infração e multas');
+   for(const auto of d.infracoes){
+    body+=wordCampo('Auto de infração',ad.resumoAuto(auto));
+    auto.multas.forEach((multa,i)=>{body+=wordPar('Multa '+(i+1),{bold:true})+campos(ad.multaCampos(multa));});
+    body+=wordCampo('Subtotal do auto',ad.moeda(ad.subtotal(auto)));
+   }
+   body+=wordCampo('Total das multas',ad.moeda(d.total))+wordHeading('Autos de embargo');
+   for(const auto of d.embargos){
+    body+=campos([['Auto de embargo',ad.resumoAuto(auto)],['Tipo',auto.tipo_embargo],['Motivo',auto.motivo]]);
+   }
+   body+=wordHeading('Registro fotográfico');
+   const imgs=[];
+   const fotos=await ad.carregarFotos(d);
+   if(!fotos.length)body+=wordPar('Sem fotografias anexadas.');
+   for(const foto of fotos){
+    const bitmap=await createImageBitmap(foto.blob);
+    const canvas=document.createElement('canvas');
+    try{
+     canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);
+    }finally{bitmap.close();}
+    const png=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Falha ao converter fotografia.')),'image/png'));
+    const im=await imagemDeBlob(png,imgs.length+2,'png');
+    imgs.push(im);
+    body+=wordPar([foto.titulo,foto.descricao].filter(Boolean).join(' — '),{bold:true,center:true})+wordImage(im.id,im.cx,im.cy);
+   }
+   body+=wordAssinaturas(ad.fiscais(d).map(([nome,mat])=>nome+' ('+mat+')').join(';'));
+   baixarWord(body,imgs,d.infracoes[0].numero_auto);
+   mensagem('Relatório Word da autuação direta gerado.');
+  }catch(e){mensagem('Erro ao gerar Word: '+erroTexto(e),true);}
+  finally{botao.disabled=false;}
+ }
  async function gerarWord(){
   const st=get('m6-word-status'),btn=get('m6-gerar-word');
   if(!selecionado||perfilAtual?.perfil!=='administrador'||!detalhesSelecionados){st.textContent='Selecione uma multa como administrador.';return}
@@ -2002,12 +2195,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
    body+=wordPar('SEINFRA — SECRETARIA MUNICIPAL DE INFRAESTRUTURA',{center:true,bold:true,after:150});
    body+=wordPar(get('m6-finais').value,{after:170})+wordCampo('EQUIPE RESPONSÁVEL',detalhesSelecionados.equipe);
    body+=wordPar('',{after:260})+wordAssinaturas(detalhesSelecionados.fiscais);
-   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1100" w:right="1000" w:bottom="950" w:left="1150" w:header="708" w:footer="708"/></w:sectPr></w:body></w:document>`;
-   const types=`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
-   const rels=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
-   const imgRels=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${imgs.map(im=>`<Relationship Id="rId${im.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${im.id}.${im.ext}"/>`).join('')}</Relationships>`;
-   const files=[['[Content_Types].xml',types],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',imgRels],...imgs.map(im=>[`word/media/image${im.id}.${im.ext}`,im.bytes])];
-   const blob=zipDocx(files),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='RELATORIO_MULTA_'+String(auto.numero_auto||'SAJ').replace(/[^a-z0-9_-]/gi,'_')+'.docx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   baixarWord(body,imgs,auto.numero_auto);
    st.textContent='Word gerado. Abra o arquivo e confira o texto e as imagens.';
   }catch(e){st.textContent='Erro ao gerar Word: '+(e?.message||String(e))}finally{btn.disabled=false}
  }
@@ -2204,7 +2392,7 @@ b('backup-exportar').addEventListener('click',async()=>{
  if(perfilAtual?.perfil!=='administrador'||!perfilAtual.ativo){status.textContent='Acesso restrito ao administrador.';return;}
  if(!window.JSZip){status.textContent='Biblioteca ZIP indisponível. Verifique a conexão com a internet.';return;}
  btn.disabled=true;
- const tabelas=['autos_embargo','autos_infracao','autos_interdicao','demandas_denunciantes','demandas_recepcao','equipes','fotografias_notificacao','historico_edicoes_notificacoes','intimacoes_demolitorias','notificacoes','perfis','processos_multa_menu6','retornos_fiscalizacao','roteiro_visitas_saj'];
+ const tabelas=['autos_embargo','autos_infracao','autos_interdicao','demandas_denunciantes','demandas_recepcao','equipes','fotografias_notificacao','historico_edicoes_notificacoes','intimacoes_demolitorias','notificacoes','perfis','processos_multa_menu6','retornos_fiscalizacao','roteiro_visitas_saj','autuacoes_diretas','autos_infracao_diretos','itens_multa_direta','autos_embargo_diretos','fotografias_autuacao_direta','acompanhamentos_embargo_saj'];
  const buckets=['demandas-saj','fotos-fiscalizacao','processos-multa-saj'];
  const zip=new JSZip(),manifest={tipo:'EXPORTACAO_DE_CONFERENCIA_NAO_BACKUP_INTEGRAL',data:new Date().toISOString(),tabelas:[],arquivos:[],avisos:['Exportação sujeita às políticas RLS; não inclui auth.users, schema SQL, políticas, triggers ou backups físicos.','Não usar para excluir registros.']};
  try{
@@ -2370,20 +2558,33 @@ document.getElementById('backup-baixar-roteiro')?.addEventListener('click',()=>{
    const [nr,er,ar,ir]=await Promise.all([
     cliente.from('notificacoes').select('id,equipe_id,numero_notificacao,data_notificacao,nome_autuado,endereco_obra,tipo_procedimento,situacao').order('data_notificacao',{ascending:false}).limit(1000),
     cliente.from('autos_embargo').select('notificacao_id,numero_auto,data_auto').limit(1000),
-    cliente.from('acompanhamentos_embargo_saj').select('notificacao_id,data_visita,criado_em').order('data_visita',{ascending:false}).limit(1000),
+    cliente.from('acompanhamentos_embargo_saj').select('notificacao_id,autuacao_direta_id,data_visita,criado_em').order('data_visita',{ascending:false}).limit(1000),
     cliente.from('autos_infracao').select('notificacao_id,numero_auto,data_auto').limit(1000)
    ]);
    for(const r of [nr,er,ar,ir])if(r.error)throw r.error;
    const embargadas=new Set((er.data||[]).map(x=>x.notificacao_id));
    const agrupar=itens=>{const m=new Map();for(const x of itens||[]){if(!m.has(x.notificacao_id))m.set(x.notificacao_id,[]);m.get(x.notificacao_id).push(x)}return m};const autosEmbargo=agrupar(er.data),autosInfracao=agrupar(ir.data);
-   const recentes=new Map();for(const a of ar.data||[])if(!recentes.has(a.notificacao_id))recentes.set(a.notificacao_id,a.data_visita);
+   const recentes=new Map();for(const a of ar.data||[]){const chave=a.notificacao_id?'n:'+a.notificacao_id:'d:'+a.autuacao_direta_id;if(!recentes.has(chave))recentes.set(chave,a.data_visita);}
    const nomes=new Map((equipesAtuais||[]).map(e=>[String(e.id),e.nome]));
    const obras=(nr.data||[]).filter(n=>embargadas.has(n.id)||String(n.tipo_procedimento||'').toLowerCase().includes('embargo imediato'));obrasImpressao=obras.map(n=>({...n,infracoes:autosInfracao.get(n.id)||[],embargos:autosEmbargo.get(n.id)||[]}));
-   for(const n of obras){
-    const tr=document.createElement('tr');[nomes.get(String(n.equipe_id))||n.equipe_id,n.numero_notificacao,n.nome_autuado,n.endereco_obra,String(n.tipo_procedimento||'').toLowerCase().includes('imediato')?'Imediato':'Normal',fmt(recentes.get(n.id))].forEach(x=>cell(tr,x));
-    const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver acompanhamento';b.addEventListener('click',()=>abrir(n));td.append(b);tr.append(td);el('acomp-linhas').append(tr);
+   let avisoDiretas='';
+   try{
+    for(const d of await autuacoesDiretas.listar()){
+     if(!d.embargos.length)continue;
+     obrasImpressao.push({...d,direta:true,numero_notificacao:'Autuação direta',infracoes:d.infracoes,embargos:d.embargos});
+    }
+   }catch(e){avisoDiretas=' Falha ao consultar autuações diretas: '+erroTexto(e);}
+   for(const n of obrasImpressao){
+    const imediato=n.direta?n.embargos.some(a=>a.tipo_embargo==='Imediato'):String(n.tipo_procedimento||'').toLowerCase().includes('imediato');
+    const tr=document.createElement('tr');[nomes.get(String(n.equipe_id))||n.equipe_id,n.numero_notificacao,n.nome_autuado,n.endereco_obra,imediato?'Imediato':'Normal',fmt(recentes.get((n.direta?'d:':'n:')+n.id))].forEach(x=>cell(tr,x));
+    const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver acompanhamento';b.addEventListener('click',()=>abrir(n));td.append(b);
+    if(n.direta){
+     const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver autuação + autos';
+     ver.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(n,'acomp-status'));td.append(ver);
+    }
+    tr.append(td);el('acomp-linhas').append(tr);
    }
-   msg('acomp-status',obras.length+' obra(s) embargada(s) encontrada(s).');
+   msg('acomp-status',obrasImpressao.length+' obra(s) embargada(s) encontrada(s).'+avisoDiretas);
   }catch(e){msg('acomp-status','Erro ao carregar: '+e.message)}
  }
  function imprimir(){
@@ -2393,20 +2594,20 @@ document.getElementById('backup-baixar-roteiro')?.addEventListener('click',()=>{
   const nomes=new Map((equipesAtuais||[]).map(e=>[String(e.id),e.nome]));
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
   const autos=a=>a.length?a.map(x=>esc(x.numero_auto)+' — '+esc(fmt(x.data_auto))).join('<div style="border-top:1px dotted #ccc;margin-top:3px;padding-top:3px">'):'—';
-  const linhas=obras.map(n=>'<tr><td>'+esc(n.numero_notificacao)+'</td><td>'+esc(fmt(n.data_notificacao))+'</td><td>'+esc(n.nome_autuado)+'</td><td>'+esc(n.endereco_obra)+'</td><td>'+autos(n.infracoes)+'</td><td>'+autos(n.embargos)+'</td><td class="anotacao-vistoria"><div class="linhas-anotacao">____________________________<br>____________________________<br>____________________________<br>____________________________</div></td></tr>').join('');
+  const linhas=obras.map(n=>'<tr><td>'+esc(n.numero_notificacao)+'</td><td>'+esc(fmt(n.direta?n.data:n.data_notificacao))+'</td><td>'+esc(n.nome_autuado)+'</td><td>'+esc(n.endereco_obra)+'</td><td>'+autos(n.infracoes)+'</td><td>'+autos(n.embargos)+'</td><td class="anotacao-vistoria"><div class="linhas-anotacao">____________________________<br>____________________________<br>____________________________<br>____________________________</div></td></tr>').join('');
   const data=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});
   const nomeEquipe=filtro?nomes.get(filtro)||'Equipe selecionada':'Todas as equipes';
-  const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relação de obras embargadas</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#182c40}h1{font-size:17px;margin:0}h2{font-size:14px;margin:6px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #9baabd;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}.assinaturas{display:flex;justify-content:space-around;gap:32px;margin-top:55px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:43%;text-align:center}.linha{border-top:1px solid #182c40;padding-top:7px}.legenda{font-size:10px;color:#526173;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Relação de Obras Embargadas</h2></div><div class="meta"><b>Equipe: '+esc(nomeEquipe)+'</b><b>Data da impressão: '+esc(data)+'</b><b>Total de obras: '+obras.length+'</b><b>Modelo: acompanhamento com observações</b></div><table><thead><tr><th>Nº da notificação</th><th>Data da notificação</th><th>Nome do autuado</th><th>Endereço da obra</th><th>Nº da infração e data</th><th>Nº do embargo e data</th><th>Situação atual da obra — observações do fiscal</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas"><div class="assinatura"><div class="linha"><b>Equipe de Fiscalização</b></div><div class="legenda">Assinatura dos fiscais — recebimento da relação</div></div><div class="assinatura"><div class="linha"><b>MADALENA</b></div><div class="legenda">Chefe da Fiscalização de Obras</div></div></div></body></html>';
+  const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relação de obras embargadas</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#182c40}h1{font-size:17px;margin:0}h2{font-size:14px;margin:6px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #9baabd;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}.assinaturas{display:flex;justify-content:space-around;gap:32px;margin-top:55px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:43%;text-align:center}.linha{border-top:1px solid #182c40;padding-top:7px}.legenda{font-size:10px;color:#526173;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Relação de Obras Embargadas</h2></div><div class="meta"><b>Equipe: '+esc(nomeEquipe)+'</b><b>Data da impressão: '+esc(data)+'</b><b>Total de obras: '+obras.length+'</b><b>Modelo: acompanhamento com observações</b></div><table><thead><tr><th>Notificação / Autuação direta</th><th>Data do registro</th><th>Nome do autuado</th><th>Endereço da obra</th><th>Nº da infração e data</th><th>Nº do embargo e data</th><th>Situação atual da obra — observações do fiscal</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas"><div class="assinatura"><div class="linha"><b>Equipe de Fiscalização</b></div><div class="legenda">Assinatura dos fiscais — recebimento da relação</div></div><div class="assinatura"><div class="linha"><b>MADALENA</b></div><div class="legenda">Chefe da Fiscalização de Obras</div></div></div></body></html>';
   const aba=window.open('','_blank');if(!aba){msg('acomp-status','Permita janelas pop-up para imprimir.');return;}aba.document.open();aba.document.write(html);aba.document.close();aba.focus();setTimeout(()=>aba.print(),400);
  }
  el('acomp-imprimir').addEventListener('click',imprimir);
  async function abrir(n){
-  selecionada=n;el('acomp-detalhe').hidden=false;el('acomp-titulo').textContent='Notificação '+n.numero_notificacao+' — '+n.nome_autuado;
+  selecionada=n;el('acomp-detalhe').hidden=false;el('acomp-titulo').textContent=(n.direta?'Autuação direta':'Notificação '+n.numero_notificacao)+' — '+n.nome_autuado;
   el('acomp-form').hidden=!pode(n);el('acomp-data').value=m2Data();msg('acomp-msg','');
   el('acomp-historico').replaceChildren();
   try{
    const [r,p]=await Promise.all([
-    cliente.from('acompanhamentos_embargo_saj').select('data_visita,hora_visita,situacao_verificada,observacoes,registrado_por,criado_em').eq('notificacao_id',n.id).order('data_visita',{ascending:false}).order('criado_em',{ascending:false}),
+    cliente.from('acompanhamentos_embargo_saj').select('data_visita,hora_visita,situacao_verificada,observacoes,registrado_por,criado_em').eq(n.direta?'autuacao_direta_id':'notificacao_id',n.id).order('data_visita',{ascending:false}).order('criado_em',{ascending:false}),
     cliente.from('perfis').select('id,nome')
    ]);
    if(r.error)throw r.error;
@@ -2426,7 +2627,8 @@ document.getElementById('backup-baixar-roteiro')?.addEventListener('click',()=>{
   ev.preventDefault();if(!selecionada||!pode(selecionada))return;
   const b=el('acomp-salvar');b.disabled=true;msg('acomp-msg','Salvando visita...');
   try{
-   const dados={notificacao_id:selecionada.id,equipe_id:selecionada.equipe_id,data_visita:el('acomp-data').value,hora_visita:el('acomp-hora').value||null,situacao_verificada:el('acomp-situacao').value,observacoes:el('acomp-observacoes').value.trim()||null,registrado_por:usuarioAtual.id};
+   const origem=selecionada.direta?{autuacao_direta_id:selecionada.id}:{notificacao_id:selecionada.id};
+   const dados={...origem,equipe_id:selecionada.equipe_id,data_visita:el('acomp-data').value,hora_visita:el('acomp-hora').value||null,situacao_verificada:el('acomp-situacao').value,observacoes:el('acomp-observacoes').value.trim()||null,registrado_por:usuarioAtual.id};
    if(!dados.data_visita)throw Error('Informe a data da visita.');
    if(dados.data_visita>m2Data())throw Error('A data da visita não pode estar no futuro.');
    if(dados.situacao_verificada==='Construção em andamento'&&!dados.observacoes)throw Error('Descreva o descumprimento do embargo.');
