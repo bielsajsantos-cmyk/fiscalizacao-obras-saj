@@ -63,7 +63,9 @@ const autuacoesDiretas = (() => {
  }
 
  function adicionarMulta(auto) {
-  return adicionar(auto.querySelector('.m10-itens'), 'm10-modelo-multa', 'Multa');
+  const item = adicionar(auto.querySelector('.m10-itens'), 'm10-modelo-multa', 'Multa');
+  configurarValorMulta(item);
+  return item;
  }
 
  function adicionarInfracao() {
@@ -123,6 +125,21 @@ const autuacoesDiretas = (() => {
 
  function valores(bloco, nomes) {
   return Object.fromEntries(nomes.map(nome => [nome,bloco.querySelector('[name='+nome+']').value.trim()]));
+ }
+
+ function configurarValorMulta(item) {
+  const campo = item.querySelector('[name=valor_multa]');
+  const saida = item.querySelector('[data-valor-extenso]');
+  if (campo.value) campo.value = moedaBR.format(centavos(campo.value) / 100);
+  configurarCampoMoeda(campo);
+  function atualizar() {
+   const valor = centavos(campo.value);
+   saida.textContent = valor ? extMoeda(valor / 100) + '.' :
+    campo.value.trim() ? 'Informe um valor positivo válido.' : 'Aguardando preenchimento.';
+  }
+  campo.addEventListener('input',atualizar);
+  campo.addEventListener('blur',atualizar);
+  atualizar();
  }
 
  function prepararMulta(item) {
@@ -435,6 +452,7 @@ const autuacoesDiretas = (() => {
     const item = blocoEdicao('multa','Multa '+(j+1));
     item.dataset.id = multa.id;
     preencher(item,multa,camposMulta);
+    configurarValorMulta(item);
     itens.append(item);
    });
    exibirFotosEdicao(bloco,fotos.filter(f => f.auto_infracao_id === auto.id),estado);
