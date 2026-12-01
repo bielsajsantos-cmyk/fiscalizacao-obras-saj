@@ -139,6 +139,10 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  #menu10-area input, #menu10-area textarea, #menu10-area select {width:100%}
  #menu10-area output {margin-left:8px}
  #menu10-area .topo-modal {gap:12px; flex-wrap:wrap}
+#m10-edicao{width:min(900px,calc(100% - 24px));max-height:90vh;border:1px solid #b9c9d8;border-radius:12px;padding:20px;color:inherit;background:white}
+#m10-edicao::backdrop{background:#0d1f33aa}
+.m10-foto-existente{margin:12px 0;padding:12px;background:#edf3f9;border-radius:8px}
+.m10-foto-existente img{display:block;max-width:min(100%,240px);max-height:160px}
 </style></head><body><header><h1>🏗️ Sistema de Fiscalização de Obras SAJ</h1><small>Prefeitura de Santo Antônio de Jesus — BA • Gestão de fiscalização de obras</small></header><main><div class="warning"><strong>Versão de integração em testes.</strong> Esta tela conecta ao Supabase real. O embargo imediato e o Menu 2 dependem da execução dos dois arquivos SQL incluídos neste pacote. Permite corrigir dados cadastrais pelo Menu 3 após ativar a função SQL de edição. A exclusão definitiva é restrita ao administrador e exige dupla confirmação. Não cadastre dados fictícios em produção. O protótipo de demonstração continua separado e não envia dados fictícios.</div><section class="card" id="menu3-area" hidden><button type="button" class="secondary" id="m3-voltar">← Voltar ao painel</button><h2>7 — Pesquisar notificações, infrações e embargos</h2><p class="muted">Pesquisa nos registros do Supabase. Consulte obras embargadas sem liberação registrada e utilize Registrar retorno na fiscalização de sua equipe. Os resultados respeitam as permissões de acesso.</p><h3>Pesquisa de documentos</h3><label for="m3-termo">Busca por número, nome ou endereço</label><input id="m3-termo" type="search" name="pesquisa-documental-saj" autocomplete="new-password" readonly autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Número da notificação, auto, autuado ou endereço"><div class="m3-grid"><div><label for="m3-equipe">Filtro 1 — Equipe</label><select id="m3-equipe"><option value="">Todas as equipes</option></select></div><div><label for="m3-mes">Filtro 2 — Mês do registro</label><input type="month" id="m3-mes"></div></div><label for="m3-situacao">Filtro 3 — Situação dos documentos</label><select id="m3-situacao"><option value="">Todas as situações</option><option value="notificada">Somente notificadas (sem infração ou embargo)</option><option value="infracao">Somente Auto de Infração (sem embargo)</option><option value="infracao_embargo">Com infração e embargo</option><option value="embargadas_pendentes">Obras embargadas — sem liberação registrada</option><option value="imediato">Embargo imediato</option><option value="interdicao">Interdição</option><option value="demolicao">Demolição (intimação demolitória)</option><option value="liberada">Obras liberadas</option><option value="processo">Notificações com processos administrativos</option></select><div><button type="button" id="m3-pesquisar">Pesquisar</button><button type="button" class="secondary" id="m3-limpar">Limpar filtros</button></div><form id="m3-busca-direta" aria-labelledby="m3-busca-direta-titulo" style="margin-top:18px">
  <h3 id="m3-busca-direta-titulo">Infrações com embargo sem notificação</h3>
  <label for="m3-termo-direto">Número do auto de infração ou de embargo, autuado ou endereço</label>
@@ -301,6 +305,8 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
     <label>Bairro <input name="bairro"></label>
     <label>Ponto de referência <input name="ponto_referencia"></label>
     <label>Fiscal responsável <input name="fiscal_responsavel"></label>
+    <label>Natureza da obra <input name="natureza_obra"></label>
+    <label>Situação da obra <input name="situacao_obra" list="m10-situacoes"></label>
     <label>Detalhes técnicos <textarea name="detalhes_tecnicos" rows="3"></textarea></label>
     <label>Observações <textarea name="observacoes" rows="3"></textarea></label>
    </div>
@@ -324,13 +330,19 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  </form>
 </section>
 
+<datalist id="m10-situacoes"><option value="Em andamento"><option value="Parada"></datalist>
+<dialog id="m10-edicao" aria-labelledby="m10-edicao-titulo">
+ <h2 id="m10-edicao-titulo">Editar autuação + autos</h2>
+ <p id="m10-edicao-carregando" role="status"></p>
+</dialog>
+
 <template id="m10-modelo-infracao">
  <fieldset>
   <legend>Auto de infração</legend>
   <div class="m3-grid">
    <label>Nº do auto de infração * <input name="numero_auto" required></label>
    <label>Data do auto * <input name="data_auto" type="date" required></label>
-   <label>Horário do auto * <input name="hora_auto" type="time" required></label>
+   <label>Horário do auto * <input name="hora_auto" type="time" step="any" required></label>
   </div>
   <div class="m10-itens"></div>
   <button type="button" class="secondary" data-multa>Adicionar multa neste auto</button>
@@ -361,7 +373,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
   <div class="m3-grid">
    <label>Nº do auto de embargo * <input name="numero_auto" required></label>
    <label>Data do auto * <input name="data_auto" type="date" required></label>
-   <label>Horário do auto * <input name="hora_auto" type="time" required></label>
+   <label>Horário do auto * <input name="hora_auto" type="time" step="any" required></label>
    <label>Tipo de embargo * <select name="tipo_embargo" required><option>Normal</option><option>Imediato</option></select></label>
   </div>
   <label>Motivo do embargo * <textarea name="motivo" rows="2" required></textarea></label>
@@ -494,7 +506,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </section>
 <button type="submit" id="salvar-notificacao">Salvar procedimento no Supabase</button><button type="button" class="secondary" id="cancelar-cadastro">Cancelar</button>
 </form><p id="cadastro-status" role="status" aria-live="polite"></p>
-</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js"></script><script>
+</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261201"></script><script>
 'use strict';
 const URL_PROJETO='https://icnwokjhethxdvqghwyj.supabase.co';
 const CHAVE_PUBLICA='sb_publishable_pgrCDDtYi2-cL7yNOsyagQ_x1g0P2zp';
@@ -1306,7 +1318,7 @@ async function m3Pesquisar(modo='geral'){
  if(somenteDiretas||['','infracao_embargo','embargadas_pendentes','imediato'].includes(sit)){
   try{
    const diretas=await autuacoesDiretas.listar(eq);
-   resultado.push(...diretas.filter(d=>d.embargos.length && (!somenteDiretas||d.infracoes.length) &&
+   resultado.push(...diretas.filter(d=>(!somenteDiretas&&!sit || d.embargos.length) && (!somenteDiretas||d.infracoes.length) &&
     (!mes||d.data.startsWith(mes)) &&
     (somenteDiretas||sit!=='imediato'||d.embargos.some(a=>a.tipo_embargo==='Imediato')) && autuacoesDiretas.corresponde(d,termo))
     .map(d=>({direta:d})));
@@ -1323,7 +1335,18 @@ async function m3Pesquisar(modo='geral'){
     m3Docs(d.infracoes),m3Docs(d.embargos),'—',d.embargos.some(a=>a.tipo_embargo==='Imediato')?'Sim':'Não','Não','Não']
     .forEach(v=>celula(tr,m3Valor(v)));
    const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver autuação + autos';
-   b.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(d,'m3-status'));td.append(b);tr.append(td);$('m3-linhas').append(tr);
+   b.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(d,'m3-status'));
+   td.className='m3-action-buttons';td.append(b);
+   if(autuacoesDiretas.podeEditar(d)){
+    const editar=document.createElement('button');editar.type='button';editar.className='secondary';editar.textContent='Editar autuação + autos';
+    editar.addEventListener('click',()=>autuacoesDiretas.abrirEdicao(d,async()=>{
+     await m3Pesquisar(modo);
+     const aviso=$('m3-status');
+     aviso.textContent='Alterações salvas. '+aviso.textContent;
+    }));
+    td.append(editar);
+   }
+   tr.append(td);$('m3-linhas').append(tr);
    continue;
   }
   const n=r.n,tr=document.createElement('tr');[n.id==='ce5383eb-712b-4d55-b9b1-02a73528f3d6'?'Equipe A e Equipe B':nomes.get(String(n.equipe_id))||n.equipe_id,n.numero_notificacao,'Notificação',m2Format(n.data_notificacao),n.nome_autuado,n.numero_processo,n.numero_alvara,m3Docs(r.ai),m3Docs(r.ae),r.ret.length?m2Format([...r.ret].map(x=>x.data_retorno).filter(Boolean).sort().at(-1)):'—',m3Texto(n.tipo_procedimento).includes('imediato')?'Sim':'Não',r.inter.length?'Sim':'Não',r.demo.length?'Sim':'Não'].forEach(v=>celula(tr,m3Valor(v)));const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver notificação + autos';b.addEventListener('click',()=>m3Detalhes(r));td.className='m3-action-buttons';td.append(b);const podeEditar=perfilAtual.perfil==='administrador'||(perfilAtual.perfil==='fiscal'&&String(n.equipe_id)===String(perfilAtual.equipe_id));if(podeEditar){const retorno=document.createElement('button');retorno.type='button';retorno.textContent='Registrar retorno';retorno.addEventListener('click',()=>{m2Abrir(n,'menu7')});td.append(retorno)}if(podeEditar){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Editar notificação';edit.addEventListener('click',()=>m3Editar(r));td.append(edit)}if(perfilAtual.perfil==='administrador'){const del=document.createElement('button');del.type='button';del.textContent='Excluir notificação';del.style.cssText='background:#a21d25;color:white';del.addEventListener('click',()=>m3ExcluirNotificacao(r,del));td.append(del)}tr.append(td);$('m3-linhas').append(tr)}$('m3-imprimir').disabled=!m3Registros.length;status('m3-status',somenteDiretas
@@ -2151,6 +2174,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
   try{
    const campos=pares=>pares.map(([chave,valor])=>wordCampo(chave,valor)).join('');
    const ad=autuacoesDiretas;
+   d=await ad.carregar(d.id);
    let body=wordPar('PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS – BA',{center:true,bold:true})+
     wordPar('SECRETARIA MUNICIPAL DE INFRAESTRUTURA',{center:true,bold:true})+
     wordHeading('Autuação direta')+campos(ad.identificacao(d))+wordHeading('Autos de infração e multas');

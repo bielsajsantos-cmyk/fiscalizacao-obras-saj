@@ -4,7 +4,10 @@ const autuacoesDiretas = (() => {
  const el = id => document.getElementById(id);
  const form = el('m10-form');
  const camposCadastro = ['equipe_id','nome_autuado','cpf_cnpj','rg','endereco_obra','bairro',
-  'ponto_referencia','fiscal_responsavel','detalhes_tecnicos','observacoes'];
+  'ponto_referencia','fiscal_responsavel','detalhes_tecnicos','observacoes','natureza_obra','situacao_obra'];
+ const camposAuto = ['numero_auto','data_auto','hora_auto'];
+ const camposEmbargo = [...camposAuto,'tipo_embargo','motivo'];
+ const camposMulta = ['natureza_infracao','codigo_infracao','artigo','tipo_multa','valor_multa'];
  const valorBR = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
  const moeda = centavos => valorBR.format(centavos / 100);
  const equipe = id => equipesAtuais.find(e => String(e.id) === String(id))?.nome || 'Equipe ' + id;
@@ -28,14 +31,14 @@ const autuacoesDiretas = (() => {
   return auto.multas.reduce((soma, multa) => soma + centavos(multa.valor_multa), 0);
  }
 
- function atualizarTotal() {
+ function atualizarTotal(infracoes = el('m10-infracoes'), saida = el('m10-total')) {
   let total = 0;
-  for (const auto of el('m10-infracoes').children) {
+  for (const auto of infracoes.children) {
    const valor = [...auto.querySelectorAll('[name=valor_multa]')].reduce((soma, campo) => soma + centavos(campo.value), 0);
    auto.querySelector('output').textContent = moeda(valor);
    total += valor;
   }
-  el('m10-total').textContent = moeda(total);
+  saida.textContent = moeda(total);
  }
 
  function atualizarBotoes(grupo, nome) {
@@ -89,6 +92,7 @@ const autuacoesDiretas = (() => {
  }
 
  function atualizarSessao() {
+  if (edicao && edicao.usuario !== usuarioAtual?.id) fecharEdicao();
   el('m10-abrir').hidden = !podeCadastrar();
   if (usuarioFormulario && usuarioFormulario !== usuarioAtual?.id) {
    el('menu10-area').hidden = true;
@@ -121,6 +125,16 @@ const autuacoesDiretas = (() => {
   return Object.fromEntries(nomes.map(nome => [nome,bloco.querySelector('[name='+nome+']').value.trim()]));
  }
 
+ function prepararMulta(item) {
+  const multa = valores(item,camposMulta);
+  const valor = centavos(multa.valor_multa);
+  if (!valor || Object.values(multa).some(v => !v)) {
+   throw Error('Preencha os campos da multa e informe um valor positivo com até duas casas decimais.');
+  }
+  multa.valor_multa = (valor / 100).toFixed(2);
+  return multa;
+ }
+
  function prepararCadastro() {
   const dados = valores(form,camposCadastro);
   if (!dados.nome_autuado || !dados.endereco_obra || !dados.equipe_id) {
@@ -145,13 +159,7 @@ const autuacoesDiretas = (() => {
     prepararFotos(bloco,tipo,auto.numero_auto);
     if (tipo === 'infracao') {
      auto.multas = [...bloco.querySelectorAll('.m10-itens fieldset')].map(item => {
-      const multa = valores(item,['natureza_infracao','codigo_infracao','artigo','tipo_multa','valor_multa']);
-      const valor = centavos(multa.valor_multa);
-      if (!valor || Object.values(multa).some(v => !v)) {
-       throw Error('Preencha todos os campos da multa e informe um valor positivo com até duas casas decimais.');
-      }
-      multa.valor_multa = (valor / 100).toFixed(2);
-      return multa;
+      return prepararMulta(item);
      });
     }
     return auto;
@@ -229,8 +237,8 @@ const autuacoesDiretas = (() => {
   }
  }
 
- const selecao = 'id,equipe_id,nome_autuado,cpf_cnpj,rg,endereco_obra,bairro,ponto_referencia,fiscal_responsavel,detalhes_tecnicos,observacoes,criado_em,' +
-  'infracoes:autos_infracao_diretos(id,numero_auto,data_auto,hora_auto,multas:itens_multa_direta(natureza_infracao,codigo_infracao,artigo,tipo_multa,valor_multa)),' +
+ const selecao = 'id,equipe_id,nome_autuado,cpf_cnpj,rg,endereco_obra,bairro,ponto_referencia,fiscal_responsavel,detalhes_tecnicos,observacoes,natureza_obra,situacao_obra,versao_edicao,criado_em,' +
+  'infracoes:autos_infracao_diretos(id,numero_auto,data_auto,hora_auto,multas:itens_multa_direta(id,natureza_infracao,codigo_infracao,artigo,tipo_multa,valor_multa)),' +
   'embargos:autos_embargo_diretos(id,numero_auto,data_auto,hora_auto,tipo_embargo,motivo)';
  function normalizar(registro) {
   registro.infracoes.sort(porData);
@@ -238,6 +246,11 @@ const autuacoesDiretas = (() => {
   registro.data = registro.infracoes[0]?.data_auto || registro.criado_em.slice(0,10);
   registro.total = registro.infracoes.reduce((soma,auto) => soma + subtotal(auto),0);
   return registro;
+ }
+ async function carregar(id) {
+  const {data,error} = await cliente.from('autuacoes_diretas').select(selecao).eq('id',id).single();
+  if (error) throw error;
+  return normalizar(data);
  }
  async function listar(equipeId) {
   const registros = [];
@@ -256,10 +269,15 @@ const autuacoesDiretas = (() => {
    .filter(Boolean).join(' ')).includes(m3Texto(termo));
  }
 
- async function carregarFotos(registro) {
+ async function consultarFotos(id) {
   const {data,error} = await cliente.from('fotografias_autuacao_direta')
-   .select('auto_infracao_id,auto_embargo_id,caminho_storage,descricao').eq('autuacao_id',registro.id).order('criado_em').order('id');
+   .select('id,auto_infracao_id,auto_embargo_id,caminho_storage,descricao').eq('autuacao_id',id).order('criado_em').order('id');
   if (error) throw error;
+  return data;
+ }
+
+ async function carregarFotos(registro) {
+  const data = await consultarFotos(registro.id);
   const autos = new Map([...registro.infracoes,...registro.embargos].map(auto => [auto.id,auto.numero_auto]));
   const storage = cliente.storage.from(FOTO_BUCKET);
   return Promise.all(data.map(async foto => {
@@ -275,6 +293,7 @@ const autuacoesDiretas = (() => {
   ['Autuado',registro.nome_autuado],['CPF/CNPJ',registro.cpf_cnpj],['RG',registro.rg],
   ['Endereço da obra',registro.endereco_obra],['Bairro',registro.bairro],['Ponto de referência',registro.ponto_referencia],
   ['Equipe',equipe(registro.equipe_id)],['Fiscal responsável',registro.fiscal_responsavel],
+  ['Natureza da obra',registro.natureza_obra],['Situação da obra',registro.situacao_obra],
   ['Detalhes técnicos',registro.detalhes_tecnicos],['Observações',registro.observacoes]
  ].filter(([,valor]) => valor);
  const fiscais = registro => gruposAssinaturasFiscais(equipe(registro.equipe_id)).flatMap(([,fiscais]) => fiscais);
@@ -290,6 +309,7 @@ const autuacoesDiretas = (() => {
   aba.opener = null;
   aba.document.body.textContent = 'Carregando autuação…';
   try {
+   registro = await carregar(registro.id);
    const fotos = await carregarFotos(registro);
    if (aba.closed) return;
    const galeria = await Promise.all(fotos.map(async foto => {
@@ -326,11 +346,250 @@ const autuacoesDiretas = (() => {
   }
  }
 
- form.addEventListener('input',atualizarTotal);
+ const dialogo = el('m10-edicao');
+ const mensagemEdicao = el('m10-edicao-carregando');
+ const podeEditar = registro => podeCadastrar() &&
+  (perfilAtual.perfil === 'administrador' || String(registro.equipe_id) === String(perfilAtual.equipe_id));
+ let edicao;
+
+ function fecharEdicao() {
+  if (!edicao) return;
+  for (const url of edicao.urls) URL.revokeObjectURL(url);
+  edicao.formulario?.remove();
+  edicao = null;
+  dialogo.close();
+ }
+
+ function preencher(bloco,registro,campos) {
+  for (const nome of campos) bloco.querySelector('[name='+nome+']').value = registro[nome] ?? '';
+ }
+
+ function blocoEdicao(modelo,titulo) {
+  const bloco = el('m10-modelo-'+modelo).content.firstElementChild.cloneNode(true);
+  bloco.querySelector('legend').textContent = titulo;
+  bloco.querySelector('[data-remover]').remove();
+  return bloco;
+ }
+
+ function exibirFotosEdicao(bloco,fotos,estado) {
+  for (const [indice,foto] of fotos.entries()) {
+   const painel = document.createElement('div');
+   painel.className = 'm10-foto-existente';
+   const img = document.createElement('img');
+   img.alt = foto.descricao || 'Fotografia '+(indice+1);
+   img.hidden = true;
+   const rotulo = document.createElement('label');
+   rotulo.textContent = 'Substituir fotografia '+(indice+1)+(foto.descricao ? ' — '+foto.descricao : '');
+   const arquivo = document.createElement('input');
+   arquivo.type = 'file';
+   arquivo.accept = 'image/*';
+   arquivo.name = 'substituicao';
+   arquivo.dataset.foto = foto.id;
+   rotulo.append(arquivo);
+   painel.append(img,rotulo);
+   bloco.append(painel);
+   cliente.storage.from(FOTO_BUCKET).download(foto.caminho_storage).then(({data,error}) => {
+    if (edicao !== estado) return;
+    if (error || !data) {
+     const aviso = document.createElement('p');
+     aviso.textContent = 'Prévia indisponível.';
+     painel.append(aviso);
+     return;
+    }
+    img.src = URL.createObjectURL(data);
+    estado.urls.push(img.src);
+    img.hidden = false;
+   }).catch(() => {});
+  }
+ }
+
+ function montarEdicao(estado,registro,fotos) {
+  const formulario = form.cloneNode(true);
+  estado.formulario = formulario;
+  for (const campo of formulario.querySelectorAll('[id]')) campo.id = campo.id.replace('m10-','m10-ed-');
+  formulario.id = 'm10-ed-form';
+  formulario.reset();
+  for (const id of ['m10-ed-nova-infracao','m10-ed-novo-embargo']) formulario.querySelector('#'+id).remove();
+  dialogo.append(formulario);
+  const campos = el('m10-ed-campos');
+  campos.disabled = false;
+  const equipes = el('m10-ed-equipe');
+  equipes.replaceChildren(...equipesAtuais.filter(eq => podeEditar({equipe_id:eq.id}))
+   .map(eq => new Option(eq.nome,String(eq.id))));
+  if (![...equipes.options].some(opcao => opcao.value === String(registro.equipe_id))) {
+   equipes.add(new Option(equipe(registro.equipe_id),String(registro.equipe_id)));
+  }
+  preencher(formulario,registro,camposCadastro);
+  const infracoes = el('m10-ed-infracoes');
+  const embargos = el('m10-ed-embargos');
+  infracoes.replaceChildren();
+  embargos.replaceChildren();
+  exibirFotosEdicao(el('m10-ed-fotos-local'),fotos.filter(f => !f.auto_infracao_id && !f.auto_embargo_id),estado);
+  registro.infracoes.forEach((auto,i) => {
+   const bloco = blocoEdicao('infracao','Auto de infração '+(i+1));
+   bloco.dataset.id = auto.id;
+   bloco.querySelector('[data-multa]').remove();
+   preencher(bloco,auto,camposAuto);
+   const itens = bloco.querySelector('.m10-itens');
+   auto.multas.forEach((multa,j) => {
+    const item = blocoEdicao('multa','Multa '+(j+1));
+    item.dataset.id = multa.id;
+    preencher(item,multa,camposMulta);
+    itens.append(item);
+   });
+   exibirFotosEdicao(bloco,fotos.filter(f => f.auto_infracao_id === auto.id),estado);
+   infracoes.append(bloco);
+  });
+  registro.embargos.forEach((auto,i) => {
+   const bloco = blocoEdicao('embargo','Auto de embargo '+(i+1));
+   bloco.dataset.id = auto.id;
+   preencher(bloco,auto,camposEmbargo);
+   exibirFotosEdicao(bloco,fotos.filter(f => f.auto_embargo_id === auto.id),estado);
+   embargos.append(bloco);
+  });
+  const total = () => atualizarTotal(infracoes,el('m10-ed-total'));
+  total();
+  const salvar = el('m10-ed-salvar');
+  salvar.textContent = 'Salvar alterações';
+  salvar.disabled = false;
+  const cancelar = document.createElement('button');
+  cancelar.type = 'button';
+  cancelar.className = 'secondary';
+  cancelar.textContent = 'Cancelar';
+  cancelar.addEventListener('click',fecharEdicao);
+  salvar.after(cancelar);
+  status('m10-ed-status','');
+  formulario.addEventListener('input',total);
+  formulario.addEventListener('submit',evento => salvarEdicao(evento,estado,registro,cancelar));
+  formulario.querySelector('[name=nome_autuado]').focus();
+ }
+
+ async function abrirEdicao(resumo,aoSalvar) {
+  if (edicao || !podeEditar(resumo)) return;
+  const estado = {usuario:usuarioAtual.id,urls:[],aoSalvar};
+  edicao = estado;
+  mensagemEdicao.textContent = 'Carregando dados da autuação…';
+  dialogo.showModal();
+  try {
+   const registro = await carregar(resumo.id);
+   if (edicao !== estado) return;
+   if (!podeEditar(registro)) throw Error('Apenas o administrador ou a equipe responsável pode editar esta autuação.');
+   const fotos = await consultarFotos(registro.id);
+   if (edicao !== estado) return;
+   montarEdicao(estado,registro,fotos);
+   mensagemEdicao.textContent = '';
+  } catch (e) {
+   if (edicao !== estado) return;
+   fecharEdicao();
+   status('m3-status','Falha ao abrir a edição: '+erroTexto(e),true);
+  }
+ }
+
+ function prepararEdicao(estado) {
+  const dados = valores(estado.formulario,camposCadastro);
+  if (!dados.nome_autuado || !dados.endereco_obra || !dados.equipe_id) {
+   throw Error('Informe o nome do autuado, o endereço da obra e a equipe.');
+  }
+  const fotos = [];
+  function anexar(bloco,vinculo) {
+   function incluir(arquivo,dadosFoto) {
+    fotos.push({arquivo,...dadosFoto,caminho_storage:
+     'autuacoes-diretas/'+estado.usuario+'/'+crypto.randomUUID()+'.webp'});
+   }
+   const descricao = bloco.querySelector('[name=descricao_foto]').value.trim();
+   for (const arquivo of bloco.querySelector('[name=fotos]').files) incluir(arquivo,{...vinculo,descricao});
+   for (const campo of bloco.querySelectorAll('[name=substituicao]')) {
+    if (campo.files[0]) incluir(campo.files[0],{id:campo.dataset.foto});
+   }
+  }
+  function documentos(grupo,campos,vinculo) {
+   const vistos = new Set();
+   return [...el(grupo).children].map(bloco => {
+    const auto = valores(bloco,campos);
+    if (Object.values(auto).some(v => !v)) throw Error('Preencha os campos obrigatórios dos autos.');
+    if (vistos.has(auto.numero_auto)) throw Error('O número '+auto.numero_auto+' está repetido.');
+    vistos.add(auto.numero_auto);
+    auto.id = bloco.dataset.id;
+    anexar(bloco,{[vinculo]:auto.id});
+    return auto;
+   });
+  }
+  anexar(el('m10-ed-fotos-local'),{});
+  dados.infracoes = documentos('m10-ed-infracoes',camposAuto,'auto_infracao_id');
+  dados.embargos = documentos('m10-ed-embargos',camposEmbargo,'auto_embargo_id');
+  dados.infracoes.forEach((auto,i) => {
+   auto.multas = [...el('m10-ed-infracoes').children[i].querySelector('.m10-itens').children]
+    .map(item => ({id:item.dataset.id,...prepararMulta(item)}));
+  });
+  dados.fotos = fotos.map(({arquivo,...foto}) => foto);
+  return {dados,fotos,operacao:crypto.randomUUID()};
+ }
+
+ async function salvarEdicao(evento,estado,registro,cancelar) {
+  evento.preventDefault();
+  if (estado.salvando || edicao !== estado || !podeEditar(registro)) return;
+  estado.salvando = true;
+  const salvar = el('m10-ed-salvar');
+  const campos = el('m10-ed-campos');
+  const storage = cliente.storage.from(FOTO_BUCKET);
+  salvar.disabled = cancelar.disabled = campos.disabled = true;
+  let envio;
+  try {
+   envio = estado.pendente || prepararEdicao(estado);
+   for (const foto of envio.fotos) {
+    if (foto.enviada) continue;
+    status('m10-ed-status','Enviando fotografias…');
+    const imagem = await comprimirFoto(foto.arquivo);
+    if (edicao !== estado) return;
+    foto.tentada = true;
+    const {error} = await storage.upload(foto.caminho_storage,imagem,{contentType:'image/webp',upsert:false});
+    if (error) throw error;
+    foto.enviada = true;
+   }
+   if (edicao !== estado) return;
+   status('m10-ed-status','Salvando alterações…');
+   estado.pendente = envio;
+   const {data,error} = await cliente.rpc('saj_editar_autuacao_direta',{
+    p_id:registro.id,p_versao:registro.versao_edicao,p_operacao:envio.operacao,p_dados:envio.dados
+   });
+   if (error) {
+    if (/^(22|23|40001|42501|P0002)/.test(error.code || '')) estado.pendente = null;
+    throw error;
+   }
+   if (data !== registro.id) throw Error('O servidor ainda não confirmou a edição.');
+   if (edicao !== estado) return;
+   fecharEdicao();
+   await estado.aoSalvar();
+  } catch (e) {
+   if (edicao !== estado) return;
+   if (!estado.pendente) {
+    const caminhos = envio?.fotos.filter(f => f.tentada).map(f => f.caminho_storage) || [];
+    if (caminhos.length) await storage.remove(caminhos).catch(() => {});
+   }
+   if (edicao !== estado) return;
+   const detalhe = e.code === '23505' ? 'Já existe um auto com esse número.' : erroTexto(e);
+   status('m10-ed-status',estado.pendente ?
+    'O servidor ainda não confirmou a edição. Clique em Tentar novamente para verificar o mesmo envio.' : detalhe,true);
+  } finally {
+   estado.salvando = false;
+   if (edicao === estado) {
+    salvar.disabled = cancelar.disabled = false;
+    campos.disabled = Boolean(estado.pendente);
+    salvar.textContent = estado.pendente ? 'Tentar novamente' : 'Salvar alterações';
+   }
+  }
+ }
+
+ dialogo.addEventListener('cancel',evento => {
+  evento.preventDefault();
+  if (!edicao?.salvando) fecharEdicao();
+ });
+
+ form.addEventListener('input',() => atualizarTotal());
  form.addEventListener('submit',salvar);
  el('m10-nova-infracao').addEventListener('click',() => adicionarInfracao().querySelector('input').focus());
  el('m10-novo-embargo').addEventListener('click',() => adicionarEmbargo().querySelector('input').focus());
  el('m10-abrir').addEventListener('click',abrir);
  el('m10-voltar').addEventListener('click',() => { el('menu10-area').hidden = true; el('app-area').hidden = false; });
- return {atualizarSessao,listar,corresponde,abrirDetalhes,carregarFotos,identificacao,fiscais,multaCampos,resumoAuto,subtotal,moeda};
+ return {atualizarSessao,listar,carregar,podeEditar,abrirEdicao,corresponde,abrirDetalhes,carregarFotos,identificacao,fiscais,multaCampos,resumoAuto,subtotal,moeda};
 })();
