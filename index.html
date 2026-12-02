@@ -512,18 +512,36 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </section>
 <button type="submit" id="salvar-notificacao">Salvar procedimento no Supabase</button><button type="button" class="secondary" id="cancelar-cadastro">Cancelar</button>
 </form><p id="cadastro-status" role="status" aria-live="polite"></p>
-</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261201-2"></script><script>
+</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261202-1"></script><script>
 'use strict';
 const URL_PROJETO='https://icnwokjhethxdvqghwyj.supabase.co';
 const CHAVE_PUBLICA='sb_publishable_pgrCDDtYi2-cL7yNOsyagQ_x1g0P2zp';
 const $=id=>document.getElementById(id);
 let cliente=null;let perfilAtual=null;let usuarioAtual=null;let equipesAtuais=[];
 function status(id,msg,erro=false){const el=$(id);el.textContent=msg;el.className=erro?'error':'muted'}
-function gruposAssinaturasFiscais(equipe,conjunta=false){
+const inicioEquipeBMariaTereza='2026-12-02';
+function equipeBHistorica(data,fiscal){
+ return /\bgerson\b/i.test(fiscal||'') || (Boolean(data) && String(data).slice(0,10)<inicioEquipeBMariaTereza);
+}
+function nomeResumidoEquipeB(data){
+ return equipeBHistorica(data)?'Celso e Gerson':'Celso e Maria Tereza';
+}
+function gruposAssinaturasFiscais(equipe,conjunta=false,data,fiscal){
+ const segunda=equipeBHistorica(data,fiscal)
+  ? ['Gerson Bomfim Lima','1646']
+  : ['Maria Tereza Andrade Barreto e Barreto','1650','Fiscal de Área Pública'];
  return [
   ['Equipe A',[['Maria Gerusa Santos Mercês','775'],['Francisco Correia Filho','1645']]],
-  ['Equipe B',[['Celso Luiz Francisco dos Santos','1608'],['Gerson Bomfim Lima','1646']]]
+  ['Equipe B',[['Celso Luiz Francisco dos Santos','1608'],segunda]]
  ].filter(([nome])=>conjunta||equipe.toLowerCase().includes(nome.toLowerCase()));
+}
+function assinaturaFiscalHtml([nome,matricula,cargo],esc){
+ return '<strong>'+esc(nome)+'</strong>'+(cargo?'<div>'+esc(cargo)+'</div>':'')+
+  '<div>'+(cargo?'Matrícula: ':'Fiscal de Obras — Matrícula ')+esc(matricula)+'</div>';
+}
+function assinaturasEquipeBParaImpressao(data,esc){
+ return gruposAssinaturasFiscais('Equipe B',false,data)[0][1]
+  .map(fiscal=>'<div class="assinatura"><div style="border-top:1px solid;padding-top:7px">'+assinaturaFiscalHtml(fiscal,esc)+'</div></div>').join('');
 }
 function erroTexto(e){return e?.message||'Falha desconhecida';}
 function celula(tr,valor){const td=document.createElement('td');td.textContent=String(valor??'—');tr.appendChild(td)}
@@ -560,8 +578,9 @@ async function carregarEquipes(){
  else {sel.disabled=false;sel.value=String(equipesAtuais[0]?.id||'')}
  atualizarNomeEquipe();
 }
-function atualizarNomeEquipe(){const eq=equipesAtuais.find(e=>String(e.id)===$('c-equipe').value);const n=(eq?.nome||'').toLowerCase();$('c-fiscal').value=n.includes('equipe a')?'Francisco e Maria Gerusa':n.includes('equipe b')?'Celso e Gerson':(eq?.nome||'Equipe não identificada')}
+function atualizarNomeEquipe(){const eq=equipesAtuais.find(e=>String(e.id)===$('c-equipe').value);const n=(eq?.nome||'').toLowerCase();$('c-fiscal').value=n.includes('equipe a')?'Francisco e Maria Gerusa':n.includes('equipe b')?nomeResumidoEquipeB($('c-data').value):(eq?.nome||'Equipe não identificada')}
 $('c-equipe').addEventListener('change',atualizarNomeEquipe);
+$('c-data').addEventListener('change',atualizarNomeEquipe);
 function pascoa(ano){const a=ano%19,b=Math.floor(ano/100),c=ano%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k+7)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=(h+l-7*m+114)%31+1;return new Date(ano,mes-1,dia)}
 function dataISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function feriadosNacionais(ano){const fixos=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${ano}-${x}`);const p=pascoa(ano);return new Set(fixos)}
@@ -654,7 +673,7 @@ configurarCampoMoeda($('m2-duplo-multa'));
 $('c-tipo').addEventListener('change',atualizarTipo);$('c-data').addEventListener('change',calcularPrazo);$('c-dias').addEventListener('input',calcularPrazo);
 $('abrir-cadastro').addEventListener('click',()=>{
  $('menu2-area').hidden=true;$('app-area').hidden=true;$('cadastro-area').hidden=false;
- const agora=new Date();$('c-data').value=dataISO(agora);$('c-hora').value=agora.toTimeString().slice(0,5);$('c-auto-data').value=dataISO(agora);$('c-emb-data').value=dataISO(agora);$('c-auto-hora').value=agora.toTimeString().slice(0,5);$('c-emb-hora').value=agora.toTimeString().slice(0,5);atualizarTipo();calcularPrazo();
+ const agora=new Date();$('c-data').value=dataISO(agora);$('c-hora').value=agora.toTimeString().slice(0,5);$('c-auto-data').value=dataISO(agora);$('c-emb-data').value=dataISO(agora);$('c-auto-hora').value=agora.toTimeString().slice(0,5);$('c-emb-hora').value=agora.toTimeString().slice(0,5);atualizarTipo();calcularPrazo();atualizarNomeEquipe();
  $('cadastro-area').scrollIntoView({behavior:'smooth'});
 });
 function voltarPainel(){fecharJanelaEmbargo();m2Fechar();$('cadastro-area').hidden=true;$('menu2-area').hidden=true;$('roteiro-area').hidden=true;$('app-area').hidden=false;$('app-area').scrollIntoView({behavior:'smooth'});}
@@ -817,6 +836,7 @@ $('cadastro-form').addEventListener('submit',async event=>{
    status('cadastro-status','Não é permitido cadastrar para outra equipe.',true);return;
  }
  if(!equipesAtuais.some(e=>Number(e.id)===equipeId)){status('cadastro-status','Equipe inválida.',true);return}
+ atualizarNomeEquipe();
  const val=id=>$(id).value.trim();
  const payload={
    equipe_id:equipeId,criado_por:usuarioAtual.id,
@@ -972,8 +992,11 @@ function roteiroImprimir(){
  const equipe=$('roteiro-equipe').selectedOptions[0]?.textContent||'Equipe';
  const dataImpressao=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const assinaturaEquipe=equipe==='Equipe B'
+  ? assinaturasEquipeBParaImpressao(roteiroData(),esc)
+  : '<div class="assinatura"><div class="assinatura-linha"></div><strong>'+esc(equipe)+'</strong><div class="assinatura-cargo">Equipe de Fiscalização</div></div>';
  const linhas=roteiroItens.map((n,i)=>'<tr><td class="ord">'+(i+1)+'</td><td><b>'+esc(n.numero_notificacao)+'</b><div>'+esc(n.nome_autuado)+'</div></td><td><b>'+esc(n.bairro||'Bairro não informado')+'</b><div>'+esc(n.endereco_obra||'Endereço não informado')+'</div></td><td>'+esc(m2Format(n.prazo_regularizacao))+'</td><td class="anotacoes">________________________________<div>________________________________</div></td></tr>').join('');
- const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Roteiro - '+esc(equipe)+' - '+esc(m2Format(roteiroData()))+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#182c40}h1{font-size:19px;margin:0}h2{font-size:15px;margin:5px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:13px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #9baabd;padding:8px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}th:nth-child(1){width:5%}th:nth-child(2){width:19%}th:nth-child(3){width:39%}th:nth-child(4){width:12%}th:nth-child(5){width:25%}.anotacoes{line-height:24px;color:#64748b}.ord{text-align:center;font-weight:bold}tr{break-inside:avoid}.rodape{margin-top:18px;font-size:11px;color:#526173}.assinaturas{display:flex;justify-content:space-around;gap:24px;margin-top:38px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:42%;text-align:center;font-size:12px}.assinatura-linha{border-top:1px solid #182c40;margin-bottom:7px}.assinatura-cargo{font-size:11px;color:#526173;margin-top:4px}@media print{button{display:none}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Roteiro de visitas</h2></div><div class="meta"><b>Equipe: '+esc(equipe)+'</b><b>Data do roteiro: '+esc(m2Format(roteiroData()))+'</b><b>Data da impressão: '+esc(dataImpressao)+'</b><b>Total de visitas: '+roteiroItens.length+'</b></div><table><thead><tr><th>Ordem</th><th>Notificação / Autuado</th><th>Bairro / Endereço</th><th>Prazo</th><th>Anotações da visita</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas"><div class="assinatura"><div class="assinatura-linha"></div><strong>'+esc(equipe)+'</strong><div class="assinatura-cargo">Equipe de Fiscalização</div></div><div class="assinatura"><div class="assinatura-linha"></div><strong>MADALENA</strong><div class="assinatura-cargo">Chefe da Fiscalização de Obras</div></div></div><div class="rodape">Roteiro para uso em campo. As anotações feitas no papel devem ser registradas posteriormente no Sistema SAJ.</div></body></html>';
+ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Roteiro - '+esc(equipe)+' - '+esc(m2Format(roteiroData()))+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#182c40}h1{font-size:19px;margin:0}h2{font-size:15px;margin:5px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:13px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #9baabd;padding:8px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}th:nth-child(1){width:5%}th:nth-child(2){width:19%}th:nth-child(3){width:39%}th:nth-child(4){width:12%}th:nth-child(5){width:25%}.anotacoes{line-height:24px;color:#64748b}.ord{text-align:center;font-weight:bold}tr{break-inside:avoid}.rodape{margin-top:18px;font-size:11px;color:#526173}.assinaturas{display:flex;justify-content:space-around;gap:24px;margin-top:38px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:42%;text-align:center;font-size:12px}.assinatura-linha{border-top:1px solid #182c40;margin-bottom:7px}.assinatura-cargo{font-size:11px;color:#526173;margin-top:4px}@media print{button{display:none}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Roteiro de visitas</h2></div><div class="meta"><b>Equipe: '+esc(equipe)+'</b><b>Data do roteiro: '+esc(m2Format(roteiroData()))+'</b><b>Data da impressão: '+esc(dataImpressao)+'</b><b>Total de visitas: '+roteiroItens.length+'</b></div><table><thead><tr><th>Ordem</th><th>Notificação / Autuado</th><th>Bairro / Endereço</th><th>Prazo</th><th>Anotações da visita</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas">'+assinaturaEquipe+'<div class="assinatura"><div class="assinatura-linha"></div><strong>MADALENA</strong><div class="assinatura-cargo">Chefe da Fiscalização de Obras</div></div></div><div class="rodape">Roteiro para uso em campo. As anotações feitas no papel devem ser registradas posteriormente no Sistema SAJ.</div></body></html>';
  const aba=window.open('','_blank');
  if(!aba){status('roteiro-status','Permita janelas pop-up para imprimir o roteiro.',true);return;}
  aba.document.open();aba.document.write(html);aba.document.close();
@@ -1531,8 +1554,8 @@ async function m3ImprimirIndividual(r){
  const orig=await fotos(consultas[0],true), retornos=await fotos(consultas[1],false);
  const conjunta=String(n.numero_notificacao||'').trim()==='371/2026'||String(n.id)==='ce5383eb-712b-4d55-b9b1-02a73528f3d6';
  const equipeRelatorio=conjunta?'Equipe A e Equipe B':equipesAtuais.find(e=>String(e.id)===String(n.equipe_id))?.nome||'Equipe não identificada';
- const gruposFiscais=gruposAssinaturasFiscais(equipeRelatorio,conjunta);
- const assinaturasRelatorio='<section class="assinaturas-relatorio"><h2>8. Assinaturas das equipes responsáveis — '+esc(equipeRelatorio)+'</h2>'+(gruposFiscais.length?gruposFiscais.map(([equipe,fiscais])=>'<h3 style="font-size:11pt;text-align:center;margin:12px 0 0">'+esc(equipe)+'</h3><div class="assinaturas-grid">'+fiscais.map(([nome,mat])=>'<div class="assinatura-fiscal"><strong>'+esc(nome)+'</strong><div>Fiscal de Obras — Matrícula '+esc(mat)+'</div></div>').join('')+'</div>').join(''):'<div class="assinatura-fiscal">Fiscal responsável — '+esc(equipeRelatorio)+'</div>')+'</section>';
+ const gruposFiscais=gruposAssinaturasFiscais(equipeRelatorio,conjunta,n.data_notificacao,n.fiscal_responsavel);
+ const assinaturasRelatorio='<section class="assinaturas-relatorio"><h2>8. Assinaturas das equipes responsáveis — '+esc(equipeRelatorio)+'</h2>'+(gruposFiscais.length?gruposFiscais.map(([equipe,fiscais])=>'<h3 style="font-size:11pt;text-align:center;margin:12px 0 0">'+esc(equipe)+'</h3><div class="assinaturas-grid">'+fiscais.map(fiscal=>'<div class="assinatura-fiscal">'+assinaturaFiscalHtml(fiscal,esc)+'</div>').join('')+'</div>').join(''):'<div class="assinatura-fiscal">Fiscal responsável — '+esc(equipeRelatorio)+'</div>')+'</section>';
  const multasInformadas=ai.filter(x=>x.valor_multa!==null&&x.valor_multa!==undefined&&x.valor_multa!==''&&Number.isFinite(Number(x.valor_multa)));const total=multasInformadas.reduce((a,x)=>a+Math.round(Number(x.valor_multa)*100),0)/100;
  const autos=x=>[['Número',x.numero_auto||x.numero_documento||x.numero_intimacao],['Data',dt(x.data_auto||x.data_documento)],['Horário',x.hora_auto],['Código',x.codigo_infracao],['Artigo',x.artigo],['Natureza da infração',x.natureza_infracao],['Motivo',x.motivo_embargo||x.justificativa||x.motivo],['Situação',x.situacao_obra],['Multa',x.valor_multa!=null?moeda(x.valor_multa):null],['Observações',x.observacoes]];
 
@@ -2001,10 +2024,12 @@ el('m4-whatsapp').addEventListener('click',()=>{
   if(error){mensagem('Não foi possível identificar a equipe: '+erroTexto(error),true);return}
   const equipe=equipesAtuais.find(e=>String(e.id)===String(n.equipe_id));
   const nome=equipe?.nome||'Equipe não identificada';
-  const a=nome.toLowerCase();const fiscais=a.includes('equipe a')?'Maria Gerusa Santos Mercês (775); Francisco Correia Filho (1645)':a.includes('equipe b')?'Celso Luiz Francisco dos Santos (1608); Gerson Bomfim Lima (1646)':'Equipe sem configuração de assinaturas';
+  const fiscais=gruposAssinaturasFiscais(nome,false,r.data_auto_infracao||n.data_notificacao)
+   .flatMap(([,membros])=>membros);
+  const nomesFiscais=fiscais.map(([nome,mat,cargo])=>[nome+' ('+mat+')',cargo].filter(Boolean).join(' — ')).join('; ');
   const resumo=get('m6-resumo');resumo.replaceChildren();
-  [['Notificação',n.numero_notificacao],['Autuado',n.nome_autuado],['Endereço',n.endereco_obra],['Auto de Infração',r.numero_auto_infracao],['Valor da multa',moeda(r.valor_multa)],['Equipe responsável',nome],['Fiscais que assinarão',fiscais]].forEach(([k,v])=>linhaTexto(resumo,k,v));
-  detalhesSelecionados={notificacao:n,equipe:nome,fiscais};
+  [['Notificação',n.numero_notificacao],['Autuado',n.nome_autuado],['Endereço',n.endereco_obra],['Auto de Infração',r.numero_auto_infracao],['Valor da multa',moeda(r.valor_multa)],['Equipe responsável',nome],['Fiscais que assinarão',nomesFiscais||'Equipe sem configuração de assinaturas']].forEach(([k,v])=>linhaTexto(resumo,k,v));
+  detalhesSelecionados={notificacao:n,equipe:nome};
   get('m6-detalhes').hidden=false;await carregarAnexos(r);get('m6-detalhes').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
 
@@ -2124,16 +2149,18 @@ el('m4-whatsapp').addEventListener('click',()=>{
  }
  function wordHeading(s){return '<w:p><w:pPr><w:keepNext/><w:spacing w:before="180" w:after="150"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>'+wordXmlEscape(s)+'</w:t></w:r></w:p>'}
  function wordAssinaturas(fiscais){
-  const nomes=fiscais.split(';').map(x=>x.trim()).filter(Boolean);
-  if(!nomes.length)return '';
-  const celula=nome=>{
-   const formatado=nome.replace(/\s*\((\d+)\)\s*$/, ' — Mat. $1');
-   return '<w:tc><w:tcPr><w:tcW w:w="4750" w:type="dxa"/></w:tcPr>'+wordPar('________________________________',{center:true,after:35})+wordPar(formatado,{center:true,size:19,after:175})+'</w:tc>';
+  if(!fiscais.length)return '';
+  const celula=([nome,mat,cargo])=>{
+   const linhaNome=wordPar(cargo?nome:nome+' — Mat. '+mat,{center:true,size:19,after:cargo?35:175});
+   const funcao=cargo?wordPar(cargo,{center:true,size:19,after:35})+
+    wordPar('Matrícula: '+mat,{center:true,size:19,after:175}):'';
+   return '<w:tc><w:tcPr><w:tcW w:w="4750" w:type="dxa"/></w:tcPr>'+
+    wordPar('________________________________',{center:true,after:35})+linhaNome+funcao+'</w:tc>';
   };
   const linha=(a,b)=>'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+celula(a)+(b?celula(b):'<w:tc><w:tcPr><w:tcW w:w="4750" w:type="dxa"/></w:tcPr>'+wordPar('')+'</w:tc>')+'</w:tr>';
   const tab=(a,b)=>'<w:tbl><w:tblPr><w:tblW w:w="9500" w:type="dxa"/><w:jc w:val="center"/></w:tblPr><w:tblGrid><w:gridCol w:w="4750"/><w:gridCol w:w="4750"/></w:tblGrid>'+linha(a,b)+'</w:tbl>';
-  let result=tab(nomes[0],nomes[1]);
-  if(nomes[2])result+=wordPar('')+tab('',nomes[2]);
+  let result='';
+  for(let i=0;i<fiscais.length;i+=2)result+=tab(fiscais[i],fiscais[i+1]);
   return result;
  }
  function wordImage(id,cx,cy){return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Imagem ${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="Foto"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
@@ -2207,7 +2234,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
     imgs.push(im);
     body+=wordPar([foto.titulo,foto.descricao].filter(Boolean).join(' — '),{bold:true,center:true})+wordImage(im.id,im.cx,im.cy);
    }
-   body+=wordAssinaturas(ad.fiscais(d).map(([nome,mat])=>nome+' ('+mat+')').join(';'));
+   body+=wordAssinaturas(ad.fiscais(d));
    baixarWord(body,imgs,d.infracoes[0].numero_auto);
    mensagem('Relatório Word da autuação direta gerado.');
   }catch(e){mensagem('Erro ao gerar Word: '+erroTexto(e),true);}
@@ -2248,7 +2275,8 @@ el('m4-whatsapp').addEventListener('click',()=>{
    }
    body+=wordPar('SEINFRA — SECRETARIA MUNICIPAL DE INFRAESTRUTURA',{center:true,bold:true,after:150});
    body+=wordPar(get('m6-finais').value,{after:170})+wordCampo('EQUIPE RESPONSÁVEL',detalhesSelecionados.equipe);
-   body+=wordPar('',{after:260})+wordAssinaturas(detalhesSelecionados.fiscais);
+   body+=wordPar('',{after:260})+wordAssinaturas(gruposAssinaturasFiscais(detalhesSelecionados.equipe,false,auto.data_auto||nota.data_notificacao)
+    .flatMap(([,membros])=>membros));
    baixarWord(body,imgs,auto.numero_auto);
    st.textContent='Word gerado. Abra o arquivo e confira o texto e as imagens.';
   }catch(e){st.textContent='Erro ao gerar Word: '+(e?.message||String(e))}finally{btn.disabled=false}
@@ -2651,7 +2679,10 @@ document.getElementById('backup-baixar-roteiro')?.addEventListener('click',()=>{
   const linhas=obras.map(n=>'<tr><td>'+esc(n.numero_notificacao)+'</td><td>'+esc(fmt(n.direta?n.data:n.data_notificacao))+'</td><td>'+esc(n.nome_autuado)+'</td><td>'+esc(n.endereco_obra)+'</td><td>'+autos(n.infracoes)+'</td><td>'+autos(n.embargos)+'</td><td class="anotacao-vistoria"><div class="linhas-anotacao">____________________________<br>____________________________<br>____________________________<br>____________________________</div></td></tr>').join('');
   const data=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Bahia'});
   const nomeEquipe=filtro?nomes.get(filtro)||'Equipe selecionada':'Todas as equipes';
-  const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relação de obras embargadas</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#182c40}h1{font-size:17px;margin:0}h2{font-size:14px;margin:6px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #9baabd;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}.assinaturas{display:flex;justify-content:space-around;gap:32px;margin-top:55px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:43%;text-align:center}.linha{border-top:1px solid #182c40;padding-top:7px}.legenda{font-size:10px;color:#526173;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Relação de Obras Embargadas</h2></div><div class="meta"><b>Equipe: '+esc(nomeEquipe)+'</b><b>Data da impressão: '+esc(data)+'</b><b>Total de obras: '+obras.length+'</b><b>Modelo: acompanhamento com observações</b></div><table><thead><tr><th>Notificação / Autuação direta</th><th>Data do registro</th><th>Nome do autuado</th><th>Endereço da obra</th><th>Nº da infração e data</th><th>Nº do embargo e data</th><th>Situação atual da obra — observações do fiscal</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas"><div class="assinatura"><div class="linha"><b>Equipe de Fiscalização</b></div><div class="legenda">Assinatura dos fiscais — recebimento da relação</div></div><div class="assinatura"><div class="linha"><b>MADALENA</b></div><div class="legenda">Chefe da Fiscalização de Obras</div></div></div></body></html>';
+  const assinaturaEquipe=nomeEquipe==='Equipe B'
+   ? assinaturasEquipeBParaImpressao(null,esc)
+   : '<div class="assinatura"><div class="linha"><b>Equipe de Fiscalização</b></div><div class="legenda">Assinatura dos fiscais — recebimento da relação</div></div>';
+  const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relação de obras embargadas</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#182c40}h1{font-size:17px;margin:0}h2{font-size:14px;margin:6px 0 12px}.top{border-bottom:3px solid #183c63;padding-bottom:12px;margin-bottom:12px}.meta{margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #9baabd;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eff7;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}.assinaturas{display:flex;justify-content:space-around;gap:32px;margin-top:55px;break-inside:avoid;page-break-inside:avoid}.assinatura{width:43%;text-align:center}.linha{border-top:1px solid #182c40;padding-top:7px}.legenda{font-size:10px;color:#526173;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="top"><h1>PREFEITURA MUNICIPAL DE SANTO ANTÔNIO DE JESUS</h1><h2>SEINFRA — Fiscalização de Obras | Relação de Obras Embargadas</h2></div><div class="meta"><b>Equipe: '+esc(nomeEquipe)+'</b><b>Data da impressão: '+esc(data)+'</b><b>Total de obras: '+obras.length+'</b><b>Modelo: acompanhamento com observações</b></div><table><thead><tr><th>Notificação / Autuação direta</th><th>Data do registro</th><th>Nome do autuado</th><th>Endereço da obra</th><th>Nº da infração e data</th><th>Nº do embargo e data</th><th>Situação atual da obra — observações do fiscal</th></tr></thead><tbody>'+linhas+'</tbody></table><div class="assinaturas">'+assinaturaEquipe+'<div class="assinatura"><div class="linha"><b>MADALENA</b></div><div class="legenda">Chefe da Fiscalização de Obras</div></div></div></body></html>';
   const aba=window.open('','_blank');if(!aba){msg('acomp-status','Permita janelas pop-up para imprimir.');return;}aba.document.open();aba.document.write(html);aba.document.close();aba.focus();setTimeout(()=>aba.print(),400);
  }
  el('acomp-imprimir').addEventListener('click',imprimir);

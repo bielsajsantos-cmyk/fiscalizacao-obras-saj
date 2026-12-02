@@ -102,6 +102,11 @@ const autuacoesDiretas = (() => {
   }
  }
 
+ function atualizarFiscalSugerido() {
+  form.elements.fiscal_responsavel.placeholder = equipe(el('m10-equipe').value)==='Equipe B'
+   ? nomeResumidoEquipeB() : '';
+ }
+
  function abrir() {
   if (!podeCadastrar()) return;
   if (!idCadastro) {
@@ -115,6 +120,7 @@ const autuacoesDiretas = (() => {
     }
    }
    if (perfilAtual.equipe_id != null) sel.value = String(perfilAtual.equipe_id);
+   atualizarFiscalSugerido();
    adicionarInfracao();
    adicionarEmbargo();
   }
@@ -188,6 +194,9 @@ const autuacoesDiretas = (() => {
   const primeira = [...dados.infracoes].sort(porData)[0];
   if (dados.embargos.some(auto => auto.data_auto + auto.hora_auto < primeira.data_auto + primeira.hora_auto)) {
    throw Error('O embargo deve ocorrer a partir do primeiro auto de infração.');
+  }
+  if (!dados.fiscal_responsavel && equipe(dados.equipe_id)==='Equipe B') {
+   dados.fiscal_responsavel = nomeResumidoEquipeB(primeira.data_auto);
   }
   dados.fotos = fotos.map(({arquivo,...foto}) => foto);
   return {dados,fotos};
@@ -313,7 +322,7 @@ const autuacoesDiretas = (() => {
   ['Natureza da obra',registro.natureza_obra],['Situação da obra',registro.situacao_obra],
   ['Detalhes técnicos',registro.detalhes_tecnicos],['Observações',registro.observacoes]
  ].filter(([,valor]) => valor);
- const fiscais = registro => gruposAssinaturasFiscais(equipe(registro.equipe_id)).flatMap(([,fiscais]) => fiscais);
+ const fiscais = registro => gruposAssinaturasFiscais(equipe(registro.equipe_id),false,registro.data,registro.fiscal_responsavel).flatMap(([,fiscais]) => fiscais);
  const multaCampos = multa => [
   ['Natureza da infração',multa.natureza_infracao],['Código',multa.codigo_infracao],['Artigo',multa.artigo],
   ['Tipo de multa',multa.tipo_multa],['Valor',moeda(centavos(multa.valor_multa))]
@@ -354,7 +363,7 @@ const autuacoesDiretas = (() => {
     '<h2>Autos de infração e multas</h2>' + infracoes + '<p><strong>Total das multas: ' + esc(moeda(registro.total)) +
     '</strong></p><h2>Autos de embargo</h2>' + embargos + '<h2>Registro fotográfico</h2>' +
     (galeria.length ? '<div class="galeria">' + galeria.join('') + '</div>' : '<p>Sem fotografias anexadas.</p>') +
-    fiscais(registro).map(fiscal => '<p class="assinatura">' + esc(fiscal.join(' — Mat. ')) + '</p>').join('') +
+    fiscais(registro).map(fiscal => '<div class="assinatura">' + assinaturaFiscalHtml(fiscal,esc) + '</div>').join('') +
     '</body></html>');
    aba.document.close();
    aba.document.getElementById('imprimir').addEventListener('click',() => aba.print());
@@ -604,6 +613,7 @@ const autuacoesDiretas = (() => {
  });
 
  form.addEventListener('input',() => atualizarTotal());
+ el('m10-equipe').addEventListener('change',atualizarFiscalSugerido);
  form.addEventListener('submit',salvar);
  el('m10-nova-infracao').addEventListener('click',() => adicionarInfracao().querySelector('input').focus());
  el('m10-novo-embargo').addEventListener('click',() => adicionarEmbargo().querySelector('input').focus());
