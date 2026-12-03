@@ -181,7 +181,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  <p class="muted">Concluir esta demanda não libera a obra nem altera autos ou notificações.</p>
  <button type="submit" id="demanda-confirmar">Salvar atendimento</button> <button type="button" class="secondary" id="demanda-fechar-previa">Cancelar</button>
  </form><p id="demanda-modal-status" role="status"></p></section></div>
- <p class="muted" style="margin-top:10px">A identidade do denunciante não será exibida nesta lista. O acesso aos detalhes deverá respeitar permissões específicas.</p>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px"><p class="muted" style="margin:0;flex:1 1 280px">A identidade do denunciante não será exibida nesta lista. O acesso aos detalhes deverá respeitar permissões específicas.</p><button type="button" id="imprimir-demandas-recepcao" style="margin:0">🖨 Imprimir demandas / Salvar PDF</button></div>
 </section>
 </section>
 <section class="card" id="recepcao-area" hidden>
@@ -2414,6 +2414,21 @@ el('m4-whatsapp').addEventListener('click',()=>{
   recentes.append(tr);continue;
  }
  pendentes++;const tr=document.createElement('tr');if(d.situacao==='Concluída'){tr.style.backgroundColor="#dcfce7";tr.style.borderLeft="4px solid #16a34a";}else if(d.prioridade){tr.style.backgroundColor="#fff4d6";tr.style.borderLeft="4px solid #d97706";}const vals=[d.protocolo,d.data_denuncia?.split('-').reverse().join('/')||'—',d.endereco_obra,nomes.get(String(d.equipe_id))||d.equipe_id,d.prioridade?"⚠ PRIORITÁRIA":"Normal",d.situacao,d.concluido_em?new Date(d.concluido_em).toLocaleString('pt-BR'):new Date(d.criado_em).toLocaleString('pt-BR')];vals.forEach(v=>celula(tr,v));const td=document.createElement('td');const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver detalhes';ver.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));td.append(ver);if(perfilAtual?.perfil==='administrador')td.append(botaoExcluirDemanda(d));if(perfilPodeAtender(d)&&d.situacao!=='Concluída'){const b=document.createElement('button');b.type='button';b.textContent='Registrar atendimento';b.addEventListener('click',()=>abrirAtendimento(d));td.append(b);}tr.append(td);tbody.append(tr)}el('demandas-recepcao-status').textContent=`${pendentes} demanda(s) pendente(s) ou em atendimento. ${concluidas} concluída(s) exibida(s) em Atualizações Recentes.`;if(!pendentes){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=8;td.textContent='Nenhuma demanda pendente ou em atendimento.';tr.append(td);tbody.append(tr)}}catch(e){el('demandas-recepcao-status').textContent=e.message||String(e)}};
+ el('imprimir-demandas-recepcao').addEventListener('click',()=>{
+ const linhas=Array.from(el('demandas-recepcao-linhas').rows).filter(tr=>tr.cells.length===8);
+ if(!linhas.length){alert('Nenhuma demanda disponível para impressão.');return;}
+ const w=window.open('','_blank');if(!w){alert('Permita a abertura de janelas para imprimir.');return;}
+ const d=w.document;d.title='Demandas da recepção — Fiscalização de Obras SAJ';
+ const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:11pt Arial,sans-serif;color:#172536}h1{font-size:17pt;margin:0 0 8px}h2{font-size:13pt}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eef5}thead{display:table-header-group}tr{break-inside:avoid}';d.head.append(style);
+ const add=(tag,value,parent=d.body)=>{const node=d.createElement(tag);node.textContent=value;parent.append(node);return node;};
+ add('h1','Prefeitura Municipal de Santo Antônio de Jesus');add('h2','Fiscalização de Obras — Demandas encaminhadas pela recepção');
+ add('p','Emitido em '+new Date().toLocaleString('pt-BR')+' | Total de registros: '+linhas.length);
+ const table=d.createElement('table');d.body.append(table);const header=table.createTHead().insertRow();
+ ['Protocolo','Data da denúncia','Endereço da obra','Equipe responsável','Prioridade','Situação','Última atualização'].forEach(v=>add('th',v,header));
+ const body=table.createTBody();for(const tr of linhas){const row=body.insertRow();for(let i=0;i<7;i++)add('td',tr.cells[i].textContent,row);}
+ add('p','A identidade do denunciante não é exibida neste relatório.');
+ w.focus();w.print();
+ });
  el('recepcao-abrir').addEventListener('click',()=>{if(perfilAtual?.perfil!=='recepcionista'&&perfilAtual?.perfil!=='administrador')return;for(const id of ['app-area','menu3-area','cadastro-area','menu2-area','roteiro-area','menu4-area','menu6-area'])el(id).hidden=true;el('recepcao-area').hidden=false;el('rd-data').value=hojeLocal();const sel=el('rd-equipe');sel.replaceChildren();for(const eq of equipesAtuais||[])sel.add(new Option(eq.nome,String(eq.id)));el('recepcao-area').scrollIntoView()});
  el('recepcao-voltar').addEventListener('click',()=>{el('recepcao-area').hidden=true;el('app-area').hidden=false;carregarDemandasSAJ()});
  async function pesquisarDemandasMenu7(){
