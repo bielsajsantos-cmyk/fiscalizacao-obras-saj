@@ -530,9 +530,13 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </div>
 </section>
 <section class="secao-form"><h3>4. Infrações cometidas</h3>
-<p class="muted">Registre as irregularidades constatadas que motivaram a notificação. O valor da multa é informado somente no Auto de Infração.</p>
+<div id="infracoes-notificacao">
+<div id="campos-infracoes">
+<p class="muted">Registre as irregularidades constatadas. Use um bloco para cada tipo de infração.</p>
 <div id="lista-irregularidades"></div>
-<button type="button" class="secondary" id="adicionar-irregularidade">+ Adicionar outra irregularidade</button>
+<button type="button" class="secondary" id="adicionar-irregularidade">+ Adicionar outra infração</button>
+</div>
+</div>
 
 <input id="c-descricao" type="hidden">
 </section>
@@ -547,7 +551,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </section>
 <button type="submit" id="salvar-notificacao">Salvar procedimento no Supabase</button><button type="button" class="secondary" id="cancelar-cadastro">Cancelar</button>
 </form><p id="cadastro-status" role="status" aria-live="polite"></p>
-</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261207-1"></script><script>
+</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><div id="infracoes-embargo"></div><label for="c-valor-multa">Valor total da multa do auto (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261207-1"></script><script>
 'use strict';
 const URL_PROJETO='https://icnwokjhethxdvqghwyj.supabase.co';
 const CHAVE_PUBLICA='sb_publishable_pgrCDDtYi2-cL7yNOsyagQ_x1g0P2zp';
@@ -620,11 +624,11 @@ function pascoa(ano){const a=ano%19,b=Math.floor(ano/100),c=ano%100,d=Math.floor
 function dataISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function feriadosNacionais(ano){const fixos=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${ano}-${x}`);const p=pascoa(ano);return new Set(fixos)}
 function calcularPrazo(){const inicio=$('c-data').value,dias=Number($('c-dias').value);$('c-prazo').value='';if(!inicio||!Number.isInteger(dias)||dias<1||dias>365)return;const [y,m,d]=inicio.split('-').map(Number);const v=new Date(y,m-1,d);let n=0;while(n<dias){v.setDate(v.getDate()+1);const dia=v.getDay();if(dia!==0&&dia!==6&&!feriadosNacionais(v.getFullYear()).has(dataISO(v)))n++}$('c-prazo').value=dataISO(v)}
-function abrirJanelaEmbargo(){if($('cadastro-area').hidden)return;$('fundo-modal').hidden=false;document.body.classList.add('modal-aberto');$('c-auto-num').focus()}
-function fecharJanelaEmbargo(){$('fundo-modal').hidden=true;document.body.classList.remove('modal-aberto')}
+function abrirJanelaEmbargo(){if($('cadastro-area').hidden)return;$('infracoes-embargo').append($('campos-infracoes'));$('fundo-modal').hidden=false;document.body.classList.add('modal-aberto');$('c-auto-num').focus()}
+function fecharJanelaEmbargo(){$('infracoes-notificacao').append($('campos-infracoes'));$('fundo-modal').hidden=true;document.body.classList.remove('modal-aberto')}
 $('fechar-modal').addEventListener('click',fecharJanelaEmbargo);
 $('voltar-modal').addEventListener('click',fecharJanelaEmbargo);
-$('confirmar-modal').addEventListener('click',()=>{const ids=['c-auto-num','c-valor-multa','c-auto-data','c-auto-hora','c-emb-num','c-emb-data','c-emb-hora','c-motivo'];for(const id of ids){const el=$(id);if(!el.value.trim()){el.focus();el.reportValidity();return}}const m=interpretarMoeda($('c-valor-multa').value);if(m===null||m<=0){$('c-valor-multa').focus();alert('Informe uma multa válida e maior que zero.');return}fecharJanelaEmbargo()});
+$('confirmar-modal').addEventListener('click',()=>{const ids=['c-auto-num','c-valor-multa','c-auto-data','c-auto-hora','c-emb-num','c-emb-data','c-emb-hora','c-motivo'];for(const id of ids){const el=$(id);if(!el.value.trim()){el.focus();el.reportValidity();return}}const m=interpretarMoeda($('c-valor-multa').value);if(m===null||m<=0){$('c-valor-multa').focus();alert('Informe uma multa válida e maior que zero.');return}if(!lerIrregularidades().length){alert('Informe ao menos uma infração.');$('lista-irregularidades').querySelector('.ir-natureza').focus();return}fecharJanelaEmbargo()});
 $('abrir-dados-embargo').addEventListener('click',abrirJanelaEmbargo);
 function atualizarTipo(){const embargo=$('c-tipo').value==='Embargo Imediato';$('bloco-prazo').hidden=embargo;$('abrir-dados-embargo').classList.toggle('visivel',embargo);if(embargo){abrirJanelaEmbargo()}else{fecharJanelaEmbargo()}for(const id of ['c-auto-num','c-valor-multa','c-auto-data','c-auto-hora','c-emb-num','c-emb-data','c-emb-hora','c-motivo'])$(id).required=embargo;$('c-dias').required=!embargo}
 // Formatação monetária pt-BR: o usuário pode digitar 1000, 1000,50 ou 1.000,50.
@@ -819,11 +823,14 @@ function limparUrlsFotos(){for(const u of urlsFotosMenu3)URL.revokeObjectURL(u);
 $('adicionar-irregularidade').addEventListener('click',()=>adicionarIrregularidade());
 $('adicionar-foto').addEventListener('click',adicionarFoto);
 adicionarIrregularidade();adicionarFoto();adicionarFoto();
-function prepararDetalhesNotificacao(payload){
- const irregularidades=[...document.querySelectorAll('.item-irregularidade')].map(el=>({
+function lerIrregularidades(){
+ return [...$('lista-irregularidades').children].map(el=>({
   codigo:el.querySelector('.ir-codigo').value.trim(),artigo:el.querySelector('.ir-artigo').value.trim(),
   natureza:el.querySelector('.ir-natureza').value.trim()
  })).filter(x=>x.codigo||x.artigo||x.natureza);
+}
+function prepararDetalhesNotificacao(payload){
+ const irregularidades=lerIrregularidades();
  if(!irregularidades.length)throw new Error('Informe ao menos uma irregularidade no tópico 4.');
  payload.descricao_ocorrencia=irregularidades.map((x,i)=>`${i+1}. Código: ${x.codigo||'—'} | Artigo: ${x.artigo||'—'} | Irregularidade: ${x.natureza||'—'}`).join('\n');
  const detalhes=[['Nº de pavimentos','c-pavimentos']]
@@ -889,7 +896,7 @@ $('cadastro-form').addEventListener('submit',async event=>{
  if(imediato&&!val('c-hora')){status('cadastro-status','Informe o horário da notificação.',true);return}
  const valorMulta=imediato?interpretarMoeda(val('c-valor-multa')):null;
  if(imediato&&(valorMulta===null||valorMulta<=0)){status('cadastro-status','Informe um valor de multa válido e maior que zero.',true);$('c-valor-multa').focus();return}
- const dadosEmbargo=imediato?{valor_multa:valorMulta,numero_auto_infracao:val('c-auto-num'),data_auto_infracao:val('c-auto-data'),hora_auto_infracao:val('c-auto-hora'),numero_auto_embargo:val('c-emb-num'),data_auto_embargo:val('c-emb-data'),hora_auto_embargo:val('c-emb-hora'),motivo_embargo:val('c-motivo')}:null;
+ const dadosEmbargo=imediato?{valor_multa:valorMulta,natureza_infracao:payload.descricao_ocorrencia,numero_auto_infracao:val('c-auto-num'),data_auto_infracao:val('c-auto-data'),hora_auto_infracao:val('c-auto-hora'),numero_auto_embargo:val('c-emb-num'),data_auto_embargo:val('c-emb-data'),hora_auto_embargo:val('c-emb-hora'),motivo_embargo:val('c-motivo')}:null;
  if(!payload.numero_notificacao||!payload.data_notificacao||!payload.nome_autuado||!payload.endereco_obra){
    status('cadastro-status','Preencha os campos obrigatórios.',true);return;
  }
@@ -1632,7 +1639,7 @@ function m3Detalhes(r){
  const val=x=>x===null||x===undefined||x===''?'Não informado':String(x);
  const date=x=>x?m2Format(String(x).slice(0,10)):'Não informado';
  const money=x=>{if(x===null||x===undefined||x==='')return 'Não informado';const num=Number(x);return Number.isFinite(num)?num.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):val(x)};
- const field=(label,value)=>{const div=document.createElement('div');div.className='m3-field';const b=document.createElement('span');b.className='m3-field-label';b.textContent=label;const t=document.createElement('span');t.textContent=val(value);div.append(b,t);return div};
+ const field=(label,value)=>{const div=document.createElement('div');div.className='m3-field';const b=document.createElement('span');b.className='m3-field-label';b.textContent=label;const t=document.createElement('span');t.textContent=val(value);if(label==='Natureza da infração')t.style.whiteSpace='pre-wrap';div.append(b,t);return div};
  const hora=String(n.hora_notificacao??'').trim().slice(0,5);
  const dataHora=date(n.data_notificacao)+(hora?' às '+hora:'');
  const documento=String(n.cpf_cnpj??'').trim();
