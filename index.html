@@ -139,8 +139,8 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  #menu10-area input, #menu10-area textarea, #menu10-area select {width:100%}
  #menu10-area output {margin-left:8px}
  #menu10-area .topo-modal {gap:12px; flex-wrap:wrap}
-#m10-edicao{width:min(900px,calc(100% - 24px));max-height:90vh;border:1px solid #b9c9d8;border-radius:12px;padding:20px;color:inherit;background:white}
-#m10-edicao::backdrop{background:#0d1f33aa}
+#m10-edicao,#m10-retorno{width:min(900px,calc(100% - 24px));max-height:90vh;border:1px solid #b9c9d8;border-radius:12px;padding:20px;color:inherit;background:white}
+#m10-edicao::backdrop,#m10-retorno::backdrop{background:#0d1f33aa}
 .m10-foto-existente{margin:12px 0;padding:12px;background:#edf3f9;border-radius:8px}
 .m10-foto-existente img{display:block;max-width:min(100%,240px);max-height:160px}
 </style></head><body><header><h1>🏗️ Sistema de Fiscalização de Obras SAJ</h1><small>Prefeitura de Santo Antônio de Jesus — BA • Gestão de fiscalização de obras</small></header><main><div class="warning"><strong>Versão de integração em testes.</strong> Esta tela conecta ao Supabase real. O embargo imediato e o Menu 2 dependem da execução dos dois arquivos SQL incluídos neste pacote. Permite corrigir dados cadastrais pelo Menu 3 após ativar a função SQL de edição. A exclusão definitiva é restrita ao administrador e exige dupla confirmação. Não cadastre dados fictícios em produção. O protótipo de demonstração continua separado e não envia dados fictícios.</div><section class="card" id="menu3-area" hidden><button type="button" class="secondary" id="m3-voltar">← Voltar ao painel</button><h2>7 — Pesquisar notificações, infrações e embargos</h2><p class="muted">Pesquisa nos registros do Supabase. Consulte obras embargadas sem liberação registrada e utilize Registrar retorno na fiscalização de sua equipe. Os resultados respeitam as permissões de acesso.</p><h3>Pesquisa de documentos</h3><label for="m3-termo">Busca por número, nome ou endereço</label><input id="m3-termo" type="search" name="pesquisa-documental-saj" autocomplete="new-password" readonly autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Número da notificação, auto, autuado ou endereço"><div class="m3-grid"><div><label for="m3-equipe">Filtro 1 — Equipe</label><select id="m3-equipe"><option value="">Todas as equipes</option></select></div><div><label for="m3-mes">Filtro 2 — Mês do registro</label><input type="month" id="m3-mes"></div></div><label for="m3-situacao">Filtro 3 — Situação dos documentos</label><select id="m3-situacao"><option value="">Todas as situações</option><option value="notificada">Somente notificadas (sem infração ou embargo)</option><option value="infracao">Somente Auto de Infração (sem embargo)</option><option value="infracao_embargo">Com infração e embargo</option><option value="embargadas_pendentes">Obras embargadas — sem liberação registrada</option><option value="imediato">Embargo imediato</option><option value="interdicao">Interdição</option><option value="demolicao">Demolição (intimação demolitória)</option><option value="liberada">Obras liberadas</option><option value="processo">Notificações com processos administrativos</option></select><div><button type="button" id="m3-pesquisar">Pesquisar</button><button type="button" class="secondary" id="m3-limpar">Limpar filtros</button></div><form id="m3-busca-direta" aria-labelledby="m3-busca-direta-titulo" style="margin-top:18px">
@@ -336,6 +336,41 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  <p id="m10-edicao-carregando" role="status"></p>
 </dialog>
 
+<dialog id="m10-retorno" aria-labelledby="m10-retorno-titulo">
+ <h2 id="m10-retorno-titulo">Registrar retorno</h2>
+ <p id="m10-retorno-autuacao"></p>
+ <label>Vistoria <select id="m10-retorno-historico"></select></label>
+ <form id="m10-retorno-form">
+  <fieldset id="m10-retorno-campos">
+   <legend>Dados da vistoria</legend>
+   <div class="m3-grid">
+    <label>Data da vistoria <input type="date" name="data_retorno" required></label>
+    <label>Horário da vistoria <input type="time" name="hora_retorno" step="any" required></label>
+    <label>Equipe responsável <select name="equipe_id" required></select></label>
+    <label>Situação da obra <select name="situacao_obra"><option value="">Selecione</option><option>Parada</option><option>Em andamento</option></select></label>
+   </div>
+   <label>Situação encontrada <textarea name="situacao_encontrada" rows="2"></textarea></label>
+   <label>Observações da fiscalização <textarea name="observacoes" rows="3"></textarea></label>
+   <label>Providências adotadas <textarea name="providencias" rows="3"></textarea></label>
+   <label>Fotografias da vistoria <input name="fotos" type="file" accept="image/*" multiple></label>
+   <label>Descrição das fotografias <input name="descricao_foto"></label>
+   <div class="m3-grid">
+    <label>Nº do auto de interdição <input name="numero_interdicao"></label>
+    <label>Nº da intimação demolitória <input name="numero_intimacao"></label>
+   </div>
+   <label><input type="checkbox" name="obra_liberada"> Registrar liberação da obra</label>
+   <div id="m10-retorno-infracoes"></div>
+   <button type="button" class="secondary" id="m10-retorno-nova-infracao">Adicionar auto de infração</button>
+   <p><strong>Total das novas multas</strong> <output id="m10-retorno-total" aria-live="polite"></output></p>
+   <div id="m10-retorno-embargos"></div>
+   <button type="button" class="secondary" id="m10-retorno-novo-embargo">Adicionar auto de embargo</button>
+  </fieldset>
+  <p id="m10-retorno-status" role="status"></p>
+  <button type="submit" id="m10-retorno-salvar">Salvar retorno</button>
+  <button type="button" class="secondary" id="m10-retorno-fechar">Fechar</button>
+ </form>
+</dialog>
+
 <template id="m10-modelo-infracao">
  <fieldset>
   <legend>Auto de infração</legend>
@@ -512,7 +547,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 </section>
 <button type="submit" id="salvar-notificacao">Salvar procedimento no Supabase</button><button type="button" class="secondary" id="cancelar-cadastro">Cancelar</button>
 </form><p id="cadastro-status" role="status" aria-live="polite"></p>
-</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261202-1"></script><script>
+</section><p class="muted">Conexão HTTPS necessária. Os dados são protegidos pelas políticas RLS do Supabase. Nunca utilize chave service_role neste arquivo.</p></main><div id="fundo-modal" hidden role="presentation"><section id="janela-embargo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal"><div class="topo-modal"><strong>Embargo imediato</strong><button type="button" class="secondary" id="fechar-modal" aria-label="Fechar janela">✕</button></div><div class="conteudo-modal"><div id="bloco-embargo"><h3 id="titulo-modal">Documentos do embargo imediato</h3><p class="muted">O número, data e horário da notificação são os campos informados acima.</p><label for="c-auto-num">Nº do auto de infração *</label><input id="c-auto-num" form="cadastro-form"><label for="c-valor-multa">Valor da multa (R$) *</label><div class="campo-moeda"><span aria-hidden="true">R$</span><input id="c-valor-multa" form="cadastro-form" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor da multa em reais" maxlength="20"></div><p class="muted">Exemplo: digite 1000 e o valor será exibido como R$ 1.000,00.</p><div class="valor-extenso" id="c-valor-multa-extenso" aria-live="polite"><strong>Valor por extenso</strong><span>Aguardando preenchimento.</span></div><label for="c-auto-data">Data do auto de infração *</label><input id="c-auto-data" form="cadastro-form" type="date"><label for="c-auto-hora">Horário do auto de infração *</label><input id="c-auto-hora" form="cadastro-form" type="time"><label for="c-emb-num">Nº do auto de embargo *</label><input id="c-emb-num" form="cadastro-form"><label for="c-emb-data">Data do auto de embargo *</label><input id="c-emb-data" form="cadastro-form" type="date"><label for="c-emb-hora">Horário do auto de embargo *</label><input id="c-emb-hora" form="cadastro-form" type="time"><label for="c-motivo">Justificativa do embargo imediato / risco constatado *</label><textarea id="c-motivo" form="cadastro-form" rows="3"></textarea></div></div><div class="rodape-modal"><button type="button" class="secondary" id="voltar-modal">Voltar à notificação</button><button type="button" id="confirmar-modal">Confirmar dados do embargo</button></div></section></div><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="menu10.js?v=20261207-1"></script><script>
 'use strict';
 const URL_PROJETO='https://icnwokjhethxdvqghwyj.supabase.co';
 const CHAVE_PUBLICA='sb_publishable_pgrCDDtYi2-cL7yNOsyagQ_x1g0P2zp';
@@ -1343,13 +1378,23 @@ async function m3Pesquisar(modo='geral'){
  try{
  const {resultados:resultado,quantidade}=somenteDiretas?{resultados:[],quantidade:0}:await m3ConsultarNotificacoes(termo,eq,mes,sit);
  let avisoDiretas='';
- if(somenteDiretas||['','infracao_embargo','embargadas_pendentes','imediato'].includes(sit)){
+ if(somenteDiretas||['','infracao','infracao_embargo','embargadas_pendentes','imediato','interdicao','demolicao','liberada'].includes(sit)){
   try{
    const diretas=await autuacoesDiretas.listar(eq);
-   resultado.push(...diretas.filter(d=>(!somenteDiretas&&!sit || d.embargos.length) && (!somenteDiretas||d.infracoes.length) &&
-    (!mes||d.data.startsWith(mes)) &&
-    (somenteDiretas||sit!=='imediato'||d.embargos.some(a=>a.tipo_embargo==='Imediato')) && autuacoesDiretas.corresponde(d,termo))
-    .map(d=>({direta:d})));
+   resultado.push(...diretas.filter(d=>{
+    if ((mes&&!d.data.startsWith(mes)) || !autuacoesDiretas.corresponde(d,termo)) return false;
+    if (somenteDiretas) return d.embargos.length&&d.infracoes.length;
+    switch(sit){
+     case 'infracao': return d.infracoes.length&&!d.embargos.length;
+     case 'infracao_embargo': return d.infracoes.length&&d.embargos.length;
+     case 'embargadas_pendentes': return d.embargos.length&&!d.liberada;
+     case 'imediato': return d.embargos.some(a=>a.tipo_embargo==='Imediato');
+     case 'interdicao': return d.retornos.some(a=>a.numero_interdicao);
+     case 'demolicao': return d.retornos.some(a=>a.numero_intimacao);
+     case 'liberada': return d.liberada;
+     default: return true;
+    }
+   }).map(d=>({direta:d})));
    resultado.sort((a,b)=>String(b.direta?.data||b.n.data_notificacao||'').localeCompare(String(a.direta?.data||a.n.data_notificacao||'')));
   }catch(e){if(somenteDiretas)throw e;avisoDiretas=' Falha ao consultar autuações diretas: '+erroTexto(e);}
  }
@@ -1360,7 +1405,10 @@ async function m3Pesquisar(modo='geral'){
   if(r.direta){
    const d=r.direta,tr=document.createElement('tr');
    [nomes.get(String(d.equipe_id))||d.equipe_id,'—','Autuação direta',m2Format(d.data),d.nome_autuado,'—','—',
-    m3Docs(d.infracoes),m3Docs(d.embargos),'—',d.embargos.some(a=>a.tipo_embargo==='Imediato')?'Sim':'Não','Não','Não']
+    m3Docs(d.infracoes),m3Docs(d.embargos),d.retornos[0]?m2Format(d.retornos[0].data_retorno):'—',
+    d.embargos.some(a=>a.tipo_embargo==='Imediato')?'Sim':'Não',
+    d.retornos.map(a=>a.numero_interdicao).filter(Boolean).join(', ')||'Não',
+    d.retornos.map(a=>a.numero_intimacao).filter(Boolean).join(', ')||'Não']
     .forEach(v=>celula(tr,m3Valor(v)));
    const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Ver autuação + autos';
    b.addEventListener('click',()=>autuacoesDiretas.abrirDetalhes(d,'m3-status'));
@@ -1372,7 +1420,13 @@ async function m3Pesquisar(modo='geral'){
      const aviso=$('m3-status');
      aviso.textContent='Alterações salvas. '+aviso.textContent;
     }));
-    td.append(editar);
+    const retorno=document.createElement('button');retorno.type='button';retorno.textContent='Registrar retorno';
+    retorno.addEventListener('click',()=>autuacoesDiretas.abrirRetorno(d,async()=>{
+     await m3Pesquisar(modo);
+     const aviso=$('m3-status');
+     aviso.textContent='Retorno salvo. '+aviso.textContent;
+    }));
+    td.append(editar,retorno);
    }
    tr.append(td);$('m3-linhas').append(tr);
    continue;
