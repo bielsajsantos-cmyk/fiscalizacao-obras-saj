@@ -478,7 +478,9 @@ const autuacoesDiretas = (() => {
   infracoes.replaceChildren();
   embargos.replaceChildren();
   exibirFotosEdicao(el('m10-ed-fotos-local'),fotos.filter(f => !f.retorno_id && !f.auto_infracao_id && !f.auto_embargo_id),estado);
-  registro.infracoes.forEach((auto,i) => {
+  const retornosEditaveis = new Set(registro.retornos.filter(podeEditar).map(ret => ret.id));
+  const autoEditavel = auto => !auto.retorno_id || retornosEditaveis.has(auto.retorno_id);
+  registro.infracoes.filter(autoEditavel).forEach((auto,i) => {
    const bloco = blocoEdicao('infracao','Auto de infração '+(i+1));
    bloco.dataset.id = auto.id;
    bloco.querySelector('[data-multa]').remove();
@@ -494,7 +496,7 @@ const autuacoesDiretas = (() => {
    exibirFotosEdicao(bloco,fotos.filter(f => f.auto_infracao_id === auto.id),estado);
    infracoes.append(bloco);
   });
-  registro.embargos.forEach((auto,i) => {
+  registro.embargos.filter(autoEditavel).forEach((auto,i) => {
    const bloco = blocoEdicao('embargo','Auto de embargo '+(i+1));
    bloco.dataset.id = auto.id;
    preencher(bloco,auto,camposEmbargo);
