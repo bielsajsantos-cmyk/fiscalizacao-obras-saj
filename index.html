@@ -1364,7 +1364,8 @@ async function m3ConsultarNotificacoes(termo,eq,mes,sit){
  return {quantidade:registros.length,resultados:registros.map(n=>({n,ai:porId.autos_infracao.get(n.id)||[],ae:porId.autos_embargo.get(n.id)||[],inter:porId.autos_interdicao.get(n.id)||[],demo:porId.intimacoes_demolitorias.get(n.id)||[],ret:porId.retornos_fiscalizacao.get(n.id)||[]})).filter(r=>{
  const n=r.n;if(eq&&String(n.equipe_id)!==eq)return false;if(mes&&!String(n.data_notificacao||'').startsWith(mes))return false;
  if(termo&&!m3Texto([n.numero_notificacao,n.nome_autuado,n.endereco_obra,...r.ai.map(x=>x.numero_auto),...r.ae.map(x=>x.numero_auto),...r.inter.map(x=>x.numero_auto),...r.demo.map(x=>x.numero_auto)].join(' ')).includes(termo))return false;
- const imediato=m3Texto(n.tipo_procedimento).includes('imediato'),liberada=m3Texto(n.situacao).includes('liberad')||r.ret.some(x=>m3Texto(x.tipo_retorno).includes('liberad')||m3Texto(x.acao).includes('liberad')); 
+ const regularizada=Boolean(String(n.numero_processo??'').trim()&&String(n.numero_alvara??'').trim());
+ const imediato=m3Texto(n.tipo_procedimento).includes('imediato'),liberada=regularizada||m3Texto(n.situacao).includes('liberad')||r.ret.some(x=>m3Texto(x.tipo_retorno).includes('liberad')||m3Texto(x.acao).includes('liberad'));
  return !sit||(sit==='notificada'&&!r.ai.length&&!r.ae.length)||(sit==='infracao'&&r.ai.length&&!r.ae.length)||(sit==='infracao_embargo'&&r.ai.length&&r.ae.length)||(sit==='embargadas_pendentes'&&r.ae.length&&!liberada)||(sit==='imediato'&&imediato)||(sit==='interdicao'&&r.inter.length)||(sit==='demolicao'&&r.demo.length)||(sit==='liberada'&&liberada)||(sit==='processo'&&!!n.numero_processo);
  })};
 }
