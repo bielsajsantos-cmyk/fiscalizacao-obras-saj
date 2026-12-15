@@ -161,6 +161,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 <div class="painel-rodape"><span>Visualização ampliada para quatro ou mais registros por vez.</span><span>Dados consultados no Supabase • Acesso conforme perfil</span></div>
 <section id="painel-demandas-recepcao" aria-labelledby="titulo-demandas-recepcao" style="margin-top:28px;padding-top:22px;border-top:2px solid #dce7f1">
  <div class="painel-lista-topo"><div><h3 id="titulo-demandas-recepcao">Demandas encaminhadas pela recepção</h3><p class="muted">Solicitações pendentes ou em atendimento. Após a conclusão pela fiscalização, a demanda aparece em verde em Atualizações Recentes.</p></div></div>
+ <div style="max-width:320px;margin:8px 0"><label for="demandas-recepcao-bairro">Filtrar por bairro</label><select id="demandas-recepcao-bairro" disabled><option value="">Todos os bairros</option></select></div>
  <p class="painel-contador" id="demandas-recepcao-status" role="status">Consultando demandas do Supabase...</p>
  <div class="scroll scroll-demandas-recepcao" role="region" aria-label="Demandas encaminhadas pela recepção com rolagem" tabindex="0"><table><thead><tr><th>Protocolo</th><th>Data da denúncia</th><th>Endereço da obra</th><th>Equipe responsável</th><th>Prioridade</th><th>Situação</th><th>Última atualização</th><th>Ações / Conclusão</th></tr></thead><tbody id="demandas-recepcao-linhas"><tr><td colspan="8" style="text-align:center;color:#52677d;padding:20px">Nenhuma demanda cadastrada.</td></tr></tbody></table></div>
  <div id="demanda-detalhes-overlay" hidden role="presentation" style="position:fixed;inset:0;background:rgba(8,26,46,.68);z-index:10020;display:none;align-items:center;justify-content:center;padding:16px">
@@ -181,7 +182,7 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
  <p class="muted">Concluir esta demanda não libera a obra nem altera autos ou notificações.</p>
  <button type="submit" id="demanda-confirmar">Salvar atendimento</button> <button type="button" class="secondary" id="demanda-fechar-previa">Cancelar</button>
  </form><p id="demanda-modal-status" role="status"></p></section></div>
- <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px"><p class="muted" style="margin:0;flex:1 1 280px">A identidade do denunciante não será exibida nesta lista. O acesso aos detalhes deverá respeitar permissões específicas.</p><button type="button" id="imprimir-demandas-recepcao" style="margin:0">🖨 Imprimir demandas / Salvar PDF</button></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px"><p class="muted" style="margin:0;flex:1 1 280px">A identidade do denunciante não será exibida nesta lista. O acesso aos detalhes deverá respeitar permissões específicas.</p><button type="button" id="imprimir-demandas-recepcao" disabled style="margin:0">🖨 Imprimir demandas / Salvar PDF</button></div>
 </section>
 </section>
 <section class="card" id="recepcao-area" hidden>
@@ -2418,9 +2419,37 @@ el('m4-whatsapp').addEventListener('click',()=>{
   b.style.cssText='background:#a21d25;color:#fff;margin-left:6px';
   b.addEventListener('click',()=>excluirDemandaAdministrador(d,b));return b;
  }
- window.carregarDemandasSAJ=async function(){if(!cliente||!perfilAtual)return;const tbody=el('demandas-recepcao-linhas');tbody.replaceChildren();const recentes=el('demandas-concluidas-recentes');recentes.replaceChildren();el('demandas-recepcao-status').textContent='Consultando demandas...';try{
+ function bairroDaDemanda(endereco){
+  return String(endereco??'').split('|').map(parte=>parte.match(/^\s*Bairro\s*:\s*(.+)$/i)?.[1]?.trim()).find(Boolean)||'';
+ }
+ function chaveBairro(bairro){
+  return bairro.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ').trim();
+ }
+ const filtroBairro=el('demandas-recepcao-bairro');
+ const imprimirDemandas=el('imprimir-demandas-recepcao');
+ let totalConcluidas=0;
+ function linhasDemandasVisiveis(){
+  return [...el('demandas-recepcao-linhas').rows].filter(tr=>!tr.hidden&&tr.cells.length===8);
+ }
+ function filtrarDemandasPorBairro(){
+  const tbody=el('demandas-recepcao-linhas');
+  for(const tr of [...tbody.rows]){
+   if(tr.cells.length!==8){tr.remove();continue;}
+   tr.hidden=Boolean(filtroBairro.value&&tr.dataset.bairro!==filtroBairro.value);
+  }
+  const total=linhasDemandasVisiveis().length;
+  imprimirDemandas.disabled=!total;
+  el('demandas-recepcao-status').textContent=total+' demanda(s) pendente(s) ou em atendimento. '+totalConcluidas+' concluída(s) exibida(s) em Atualizações Recentes.';
+  if(!total){
+   const td=tbody.insertRow().insertCell();
+   td.colSpan=8;
+   td.textContent=filtroBairro.value?'Nenhuma demanda pendente ou em atendimento neste bairro.':'Nenhuma demanda pendente ou em atendimento.';
+  }
+ }
+ filtroBairro.addEventListener('change',filtrarDemandasPorBairro);
+ window.carregarDemandasSAJ=async function(){if(!cliente||!perfilAtual)return;filtroBairro.disabled=true;imprimirDemandas.disabled=true;const tbody=el('demandas-recepcao-linhas');tbody.replaceChildren();const recentes=el('demandas-concluidas-recentes');recentes.replaceChildren();el('demandas-recepcao-status').textContent='Consultando demandas...';try{
  const {data,error}=await cliente.from('demandas_recepcao').select('id,protocolo,data_denuncia,endereco_obra,descricao_irregularidade,origem_demanda,origem_outros_descricao,numero_protocolo_ouvidoria,equipe_id,situacao,criado_em,concluido_em,resultado_atendimento,numero_notificacao,observacoes_conclusao,prioridade,data_vistoria').order('prioridade',{ascending:false}).order('criado_em',{ascending:false}).limit(500);if(error)throw error;
- const nomes=new Map((equipesAtuais||[]).map(e=>[String(e.id),e.nome]));let pendentes=0,concluidas=0;for(const d of data||[]){
+ const nomes=new Map((equipesAtuais||[]).map(e=>[String(e.id),e.nome]));const bairros=new Map();let concluidas=0;for(const d of data||[]){
  if(d.situacao==='Concluída'){
   concluidas++;
   const tr=document.createElement('tr');tr.style.backgroundColor='#dcfce7';tr.style.borderLeft='4px solid #16a34a';
@@ -2429,15 +2458,26 @@ el('m4-whatsapp').addEventListener('click',()=>{
   const detalhes=document.createElement('button');detalhes.type='button';detalhes.className='secondary';detalhes.textContent='Ver detalhes';detalhes.style.marginTop='6px';detalhes.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));tr.children[6].append(document.createElement('br'),detalhes);if(perfilAtual?.perfil==='administrador')tr.children[6].append(botaoExcluirDemanda(d));
   recentes.append(tr);continue;
  }
- pendentes++;const tr=document.createElement('tr');if(d.situacao==='Concluída'){tr.style.backgroundColor="#dcfce7";tr.style.borderLeft="4px solid #16a34a";}else if(d.prioridade){tr.style.backgroundColor="#fff4d6";tr.style.borderLeft="4px solid #d97706";}const vals=[d.protocolo,d.data_denuncia?.split('-').reverse().join('/')||'—',d.endereco_obra,nomes.get(String(d.equipe_id))||d.equipe_id,d.prioridade?"⚠ PRIORITÁRIA":"Normal",d.situacao,d.concluido_em?new Date(d.concluido_em).toLocaleString('pt-BR'):new Date(d.criado_em).toLocaleString('pt-BR')];vals.forEach(v=>celula(tr,v));const td=document.createElement('td');const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver detalhes';ver.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));td.append(ver);if(perfilAtual?.perfil==='administrador')td.append(botaoExcluirDemanda(d));if(perfilPodeAtender(d)&&d.situacao!=='Concluída'){const b=document.createElement('button');b.type='button';b.textContent='Registrar atendimento';b.addEventListener('click',()=>abrirAtendimento(d));td.append(b);}tr.append(td);tbody.append(tr)}el('demandas-recepcao-status').textContent=`${pendentes} demanda(s) pendente(s) ou em atendimento. ${concluidas} concluída(s) exibida(s) em Atualizações Recentes.`;if(!pendentes){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=8;td.textContent='Nenhuma demanda pendente ou em atendimento.';tr.append(td);tbody.append(tr)}}catch(e){el('demandas-recepcao-status').textContent=e.message||String(e)}};
- el('imprimir-demandas-recepcao').addEventListener('click',()=>{
- const linhas=Array.from(el('demandas-recepcao-linhas').rows).filter(tr=>tr.cells.length===8);
+ const bairro=bairroDaDemanda(d.endereco_obra),chave=chaveBairro(bairro);
+ if(chave&&!bairros.has(chave))bairros.set(chave,bairro);
+ const tr=document.createElement('tr');tr.dataset.bairro=chave;if(d.situacao==='Concluída'){tr.style.backgroundColor="#dcfce7";tr.style.borderLeft="4px solid #16a34a";}else if(d.prioridade){tr.style.backgroundColor="#fff4d6";tr.style.borderLeft="4px solid #d97706";}const vals=[d.protocolo,d.data_denuncia?.split('-').reverse().join('/')||'—',d.endereco_obra,nomes.get(String(d.equipe_id))||d.equipe_id,d.prioridade?"⚠ PRIORITÁRIA":"Normal",d.situacao,d.concluido_em?new Date(d.concluido_em).toLocaleString('pt-BR'):new Date(d.criado_em).toLocaleString('pt-BR')];vals.forEach(v=>celula(tr,v));const td=document.createElement('td');const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver detalhes';ver.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));td.append(ver);if(perfilAtual?.perfil==='administrador')td.append(botaoExcluirDemanda(d));if(perfilPodeAtender(d)&&d.situacao!=='Concluída'){const b=document.createElement('button');b.type='button';b.textContent='Registrar atendimento';b.addEventListener('click',()=>abrirAtendimento(d));td.append(b);}tr.append(td);tbody.append(tr) }
+ const bairroSelecionado=filtroBairro.value;
+ const opcoes=[...bairros].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
+ filtroBairro.replaceChildren(new Option('Todos os bairros',''),...opcoes.map(([chave,bairro])=>new Option(bairro,chave)));
+ filtroBairro.value=bairros.has(bairroSelecionado)?bairroSelecionado:'';
+ filtroBairro.disabled=!bairros.size;
+ totalConcluidas=concluidas;
+ filtrarDemandasPorBairro();
+ }catch(e){el('demandas-recepcao-status').textContent=e.message||String(e)}};
+ imprimirDemandas.addEventListener('click',()=>{
+ const linhas=linhasDemandasVisiveis();
  if(!linhas.length){alert('Nenhuma demanda disponível para impressão.');return;}
  const w=window.open('','_blank');if(!w){alert('Permita a abertura de janelas para imprimir.');return;}
  const d=w.document;d.title='Demandas da recepção — Fiscalização de Obras SAJ';
  const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:11pt Arial,sans-serif;color:#172536}h1{font-size:17pt;margin:0 0 8px}h2{font-size:13pt}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eef5}thead{display:table-header-group}tr{break-inside:avoid}';d.head.append(style);
  const add=(tag,value,parent=d.body)=>{const node=d.createElement(tag);node.textContent=value;parent.append(node);return node;};
  add('h1','Prefeitura Municipal de Santo Antônio de Jesus');add('h2','Fiscalização de Obras — Demandas encaminhadas pela recepção');
+ add('p','Bairro: '+(filtroBairro.selectedOptions[0]?.textContent||'Todos os bairros'));
  add('p','Emitido em '+new Date().toLocaleString('pt-BR')+' | Total de registros: '+linhas.length);
  const table=d.createElement('table');d.body.append(table);const header=table.createTHead().insertRow();
  ['Protocolo','Data da denúncia','Endereço da obra','Equipe responsável','Prioridade','Situação','Última atualização'].forEach(v=>add('th',v,header));
