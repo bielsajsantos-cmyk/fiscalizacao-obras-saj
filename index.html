@@ -96,9 +96,8 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 @media print{#app-area .scroll-atualizacoes-recentes{height:auto;max-height:none;overflow:visible;}}
 <style>
 /* Demandas da recepção: exibir aproximadamente cinco registros e rolar os demais. */
-#app-area .scroll-demandas-recepcao{height:410px;min-height:0;max-height:410px;overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+#app-area .scroll-demandas-recepcao{height:auto;min-height:0;max-height:var(--altura-demandas,410px);box-sizing:border-box;overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
 #app-area .scroll-demandas-recepcao th{position:sticky;top:0;z-index:2;}
-@media(max-width:700px){#app-area .scroll-demandas-recepcao{height:400px;min-height:0;max-height:400px;}}
 @media print{#app-area .scroll-demandas-recepcao{height:auto;max-height:none;overflow:visible;}}
 
 /* Listas compactas dos menus 3, 4 e 7: aproximadamente cinco linhas por vez. */
@@ -2431,6 +2430,22 @@ el('m4-whatsapp').addEventListener('click',()=>{
  function linhasDemandasVisiveis(){
   return [...el('demandas-recepcao-linhas').rows].filter(tr=>!tr.hidden&&tr.cells.length===8);
  }
+ const tabelaDemandas=el('demandas-recepcao-linhas').closest('table');
+ const janelaDemandas=tabelaDemandas.parentElement;
+ function ajustarAlturaDemandas(){
+  const linhas=linhasDemandasVisiveis();
+  if(linhas.length<=5){
+   janelaDemandas.style.setProperty('--altura-demandas','none');
+   return;
+  }
+  const altura=linhas[4].getBoundingClientRect().bottom-tabelaDemandas.getBoundingClientRect().top;
+  if(altura>0){
+   const bordasERolagem=janelaDemandas.offsetHeight-janelaDemandas.clientHeight;
+   janelaDemandas.style.setProperty('--altura-demandas',Math.ceil(altura+bordasERolagem)+'px');
+  }
+ }
+ const observarTabelaDemandas=new ResizeObserver(ajustarAlturaDemandas);
+ observarTabelaDemandas.observe(tabelaDemandas);
  function filtrarDemandasPorBairro(){
   const tbody=el('demandas-recepcao-linhas');
   for(const tr of [...tbody.rows]){
@@ -2445,6 +2460,8 @@ el('m4-whatsapp').addEventListener('click',()=>{
    td.colSpan=8;
    td.textContent=filtroBairro.value?'Nenhuma demanda pendente ou em atendimento neste bairro.':'Nenhuma demanda pendente ou em atendimento.';
   }
+  janelaDemandas.scrollTop=0;
+  ajustarAlturaDemandas();
  }
  filtroBairro.addEventListener('change',filtrarDemandasPorBairro);
  window.carregarDemandasSAJ=async function(){if(!cliente||!perfilAtual)return;filtroBairro.disabled=true;imprimirDemandas.disabled=true;const tbody=el('demandas-recepcao-linhas');tbody.replaceChildren();const recentes=el('demandas-concluidas-recentes');recentes.replaceChildren();el('demandas-recepcao-status').textContent='Consultando demandas...';try{
