@@ -96,8 +96,9 @@ button.roteiro-botao-realizada:disabled{opacity:.5}
 @media print{#app-area .scroll-atualizacoes-recentes{height:auto;max-height:none;overflow:visible;}}
 <style>
 /* Demandas da recepção: exibir aproximadamente cinco registros e rolar os demais. */
-#app-area .scroll-demandas-recepcao{height:auto;min-height:0;max-height:var(--altura-demandas,410px);box-sizing:border-box;overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+#app-area .scroll-demandas-recepcao{height:auto;min-height:0;max-height:min(410px,var(--altura-demandas,410px));box-sizing:border-box;overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
 #app-area .scroll-demandas-recepcao th{position:sticky;top:0;z-index:2;}
+@media(max-width:700px){#app-area .scroll-demandas-recepcao{max-height:min(400px,var(--altura-demandas,400px));}}
 @media print{#app-area .scroll-demandas-recepcao{height:auto;max-height:none;overflow:visible;}}
 
 /* Listas compactas dos menus 3, 4 e 7: aproximadamente cinco linhas por vez. */
@@ -2435,7 +2436,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
  function ajustarAlturaDemandas(){
   const linhas=linhasDemandasVisiveis();
   if(linhas.length<=5){
-   janelaDemandas.style.setProperty('--altura-demandas','none');
+   janelaDemandas.style.removeProperty('--altura-demandas');
    return;
   }
   const altura=linhas[4].getBoundingClientRect().bottom-tabelaDemandas.getBoundingClientRect().top;
