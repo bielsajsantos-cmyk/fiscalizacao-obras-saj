@@ -2495,7 +2495,7 @@ el('m4-whatsapp').addEventListener('click',()=>{
  }
  const bairro=bairroDaDemanda(d.endereco_obra),chave=chaveBairro(bairro);
  if(chave&&!bairros.has(chave))bairros.set(chave,bairro);
- const tr=document.createElement('tr');tr.dataset.bairro=chave;if(d.situacao==='Concluída'){tr.style.backgroundColor="#dcfce7";tr.style.borderLeft="4px solid #16a34a";}else if(d.prioridade){tr.style.backgroundColor="#fff4d6";tr.style.borderLeft="4px solid #d97706";}const vals=[d.protocolo,d.data_denuncia?.split('-').reverse().join('/')||'—',d.endereco_obra,nomes.get(String(d.equipe_id))||d.equipe_id,d.prioridade?"⚠ PRIORITÁRIA":"Normal",d.situacao,d.concluido_em?new Date(d.concluido_em).toLocaleString('pt-BR'):new Date(d.criado_em).toLocaleString('pt-BR')];vals.forEach(v=>celula(tr,v));const td=document.createElement('td');const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver detalhes';ver.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));td.append(ver);if(perfilAtual?.perfil==='administrador')td.append(botaoExcluirDemanda(d));if(perfilPodeAtender(d)&&d.situacao!=='Concluída'){const b=document.createElement('button');b.type='button';b.textContent='Registrar atendimento';b.addEventListener('click',()=>abrirAtendimento(d));td.append(b);}tr.append(td);tbody.append(tr) }
+ const tr=document.createElement('tr');tr.dataset.bairro=chave;tr.dataset.demandaId=d.id;if(d.situacao==='Concluída'){tr.style.backgroundColor="#dcfce7";tr.style.borderLeft="4px solid #16a34a";}else if(d.prioridade){tr.style.backgroundColor="#fff4d6";tr.style.borderLeft="4px solid #d97706";}const vals=[d.protocolo,d.data_denuncia?.split('-').reverse().join('/')||'—',d.endereco_obra,nomes.get(String(d.equipe_id))||d.equipe_id,d.prioridade?"⚠ PRIORITÁRIA":"Normal",d.situacao,d.concluido_em?new Date(d.concluido_em).toLocaleString('pt-BR'):new Date(d.criado_em).toLocaleString('pt-BR')];vals.forEach(v=>celula(tr,v));const td=document.createElement('td');const ver=document.createElement('button');ver.type='button';ver.className='secondary';ver.textContent='Ver detalhes';ver.addEventListener('click',()=>abrirDetalhesDemanda(d,nomes.get(String(d.equipe_id))||'Equipe '+d.equipe_id));td.append(ver);if(perfilAtual?.perfil==='administrador')td.append(botaoExcluirDemanda(d));if(perfilPodeAtender(d)&&d.situacao!=='Concluída'){const b=document.createElement('button');b.type='button';b.textContent='Registrar atendimento';b.addEventListener('click',()=>abrirAtendimento(d));td.append(b);}tr.append(td);tbody.append(tr) }
  const bairroSelecionado=filtroBairro.value;
  const opcoes=[...bairros].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
  filtroBairro.replaceChildren(new Option('Todos os bairros',''),...opcoes.map(([chave,bairro])=>new Option(bairro,chave)));
@@ -2504,20 +2504,50 @@ el('m4-whatsapp').addEventListener('click',()=>{
  totalConcluidas=concluidas;
  filtrarDemandasPorBairro();
  }catch(e){el('demandas-recepcao-status').textContent=e.message||String(e)}};
- imprimirDemandas.addEventListener('click',()=>{
+ imprimirDemandas.addEventListener('click',async()=>{
  const linhas=linhasDemandasVisiveis();
  if(!linhas.length){alert('Nenhuma demanda disponível para impressão.');return;}
  const w=window.open('','_blank');if(!w){alert('Permita a abertura de janelas para imprimir.');return;}
  const d=w.document;d.title='Demandas da recepção — Fiscalização de Obras SAJ';
- const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:11pt Arial,sans-serif;color:#172536}h1{font-size:17pt;margin:0 0 8px}h2{font-size:13pt}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eef5}thead{display:table-header-group}tr{break-inside:avoid}';d.head.append(style);
+ const style=d.createElement('style');style.textContent='@page{size:A4 landscape;margin:12mm}body{font:11pt Arial,sans-serif;color:#172536}h1{font-size:17pt;margin:0 0 8px}h2{font-size:13pt}table{border-collapse:collapse;width:100%;font-size:9pt}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e8eef5}thead{display:table-header-group}tr{break-inside:avoid}.fotos-demanda{width:48mm}.fotos-demanda img{display:block;max-width:46mm;max-height:36mm;object-fit:contain;margin:0 auto 3mm}.fotos-demanda img:last-child{margin-bottom:0}';d.head.append(style);
  const add=(tag,value,parent=d.body)=>{const node=d.createElement(tag);node.textContent=value;parent.append(node);return node;};
  add('h1','Prefeitura Municipal de Santo Antônio de Jesus');add('h2','Fiscalização de Obras — Demandas encaminhadas pela recepção');
  add('p','Bairro: '+(filtroBairro.selectedOptions[0]?.textContent||'Todos os bairros'));
  add('p','Emitido em '+new Date().toLocaleString('pt-BR')+' | Total de registros: '+linhas.length);
  const table=d.createElement('table');d.body.append(table);const header=table.createTHead().insertRow();
- ['Protocolo','Data da denúncia','Endereço da obra','Equipe responsável','Prioridade','Situação','Última atualização'].forEach(v=>add('th',v,header));
- const body=table.createTBody();for(const tr of linhas){const row=body.insertRow();for(let i=0;i<7;i++)add('td',tr.cells[i].textContent,row);}
+ ['Protocolo','Data da denúncia','Endereço da obra','Equipe responsável','Prioridade','Situação','Última atualização','Registro fotográfico'].forEach(v=>add('th',v,header));
+ const body=table.createTBody();
+ const fotos=linhas.map(tr=>{
+  const row=body.insertRow();
+  for(let i=0;i<7;i++)add('td',tr.cells[i].textContent,row);
+  const celula=add('td','Carregando…',row);celula.className='fotos-demanda';
+  return {id:tr.dataset.demandaId,protocolo:tr.cells[0].textContent,celula};
+ });
+ const progresso=add('p','Carregando as fotografias para impressão…');
  add('p','A identidade do denunciante não é exibida neste relatório.');
+ const bucket=cliente.storage.from('demandas-saj');
+ async function preencherFotos({id,protocolo,celula}){
+  try{
+   const {data,error}=await bucket.list(id,{limit:20});
+   if(error)throw error;
+   const arquivos=(data||[]).filter(a=>/^(registro|vistoria-[0-9a-f-]{36})\.(jpg|jpeg|png|webp)$/i.test(a.name));
+   celula.textContent=arquivos.length?'':'Sem foto anexada';
+   for(const arquivo of arquivos){
+    try{
+     const {data:link,error:erroLink}=await bucket.createSignedUrl(id+'/'+arquivo.name,120);
+     if(erroLink)throw erroLink;
+     const img=d.createElement('img');
+     img.alt='Foto da demanda '+protocolo;
+     img.src=link.signedUrl;
+     celula.append(img);
+     try{await img.decode()}catch(erroImagem){img.remove();throw erroImagem}
+    }catch{add('div','Foto indisponível',celula)}
+   }
+  }catch{celula.textContent='Não foi possível consultar as fotos';}
+ }
+ for(let i=0;i<fotos.length&&!w.closed;i+=5)await Promise.all(fotos.slice(i,i+5).map(preencherFotos));
+ if(w.closed)return;
+ progresso.remove();
  w.focus();w.print();
  });
  el('recepcao-abrir').addEventListener('click',()=>{if(perfilAtual?.perfil!=='recepcionista'&&perfilAtual?.perfil!=='administrador')return;for(const id of ['app-area','menu3-area','cadastro-area','menu2-area','roteiro-area','menu4-area','menu6-area'])el(id).hidden=true;el('recepcao-area').hidden=false;el('rd-data').value=hojeLocal();const sel=el('rd-equipe');sel.replaceChildren();for(const eq of equipesAtuais||[])sel.add(new Option(eq.nome,String(eq.id)));el('recepcao-area').scrollIntoView()});
