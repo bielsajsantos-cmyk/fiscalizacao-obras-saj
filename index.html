@@ -1147,12 +1147,12 @@ $('m2-enviar-roteiro').addEventListener('click',async()=>{
 function m2PodeRegistrar(n){return !!(perfilAtual?.ativo&&(perfilAtual.perfil==='administrador'||(perfilAtual.perfil==='fiscal'&&String(perfilAtual.equipe_id)===String(n?.equipe_id))))}
 function m2Abrir(n,origem='roteiro'){if(!m2PodeRegistrar(n)){m2Atual=null;status('m2-status','Apenas a equipe responsável ou um administrador pode registrar retorno nesta notificação.',true);return}m2Atual=n;$('m2-fotos').value='';$('m2-fotos-previa').replaceChildren();$('m2-titulo').textContent=origem==='menu7'?'Registrar retorno — Menu 7 / Pesquisar Documentos':'Registrar retorno — Roteiro da Equipe';$('m2-modal').hidden=false;$('m2-ident').textContent=`Notificação ${n.numero_notificacao} — ${n.nome_autuado}`;$('m2-ret-data').value=m2Data();$('m2-doc-data').value=m2Data();$('m2-solicitacao').value=m2Data();$('m2-inicio').value=m2Data();$('m2-acao').value='vistoria';$('m2-incluir-embargo').checked=true;$('m2-infracoes-extras').replaceChildren();m2ContadorInfracoes=0;$('m2-duplo-inf-data').value=m2Data();$('m2-duplo-emb-data').value=m2Data();for(const id of ['m2-duplo-inf-num','m2-duplo-inf-hora','m2-duplo-multa','m2-duplo-inf-motivo','m2-duplo-emb-num','m2-duplo-emb-hora','m2-duplo-emb-motivo'])$(id).value='';for(const id of ['m2-num','m2-hora','m2-multa','m2-motivo','m2-processo','m2-alvara','m2-processo-andamento-num','m2-responsavel','m2-justificativa','m2-obs'])$(id).value='';$('m2-dias').value='10';atualizarExtenso('m2-multa','m2-multa-extenso');atualizarExtenso('m2-duplo-multa','m2-duplo-multa-extenso');m2Calcular();m2Tipo();status('m2-msg','')}
 function m2Fechar(){$('m2-modal').hidden=true;m2Atual=null}
-async function m2EnviarFotosRetorno(retornoId,notificacaoId,arquivos){
+async function m2EnviarFotosRetorno(retornoId,notificacaoId,arquivos,descricao=''){
  let enviados=0;const falhas=[];
  for(const arquivo of arquivos){let caminho=null;try{
   const blob=await comprimirFoto(arquivo);caminho=`${notificacaoId}/${crypto.randomUUID()}.webp`;
   const {error:uploadErro}=await cliente.storage.from(FOTO_BUCKET).upload(caminho,blob,{contentType:'image/webp',upsert:false});if(uploadErro)throw uploadErro;
-  const {error:metaErro}=await cliente.from('fotografias_retorno_saj').insert({retorno_id:retornoId,notificacao_id:notificacaoId,caminho_storage:caminho,descricao:arquivo.name,tamanho_bytes:blob.size});if(metaErro)throw metaErro;
+  const {error:metaErro}=await cliente.from('fotografias_retorno_saj').insert({retorno_id:retornoId,notificacao_id:notificacaoId,caminho_storage:caminho,descricao:descricao||arquivo.name,tamanho_bytes:blob.size});if(metaErro)throw metaErro;
   enviados++;
  }catch(e){falhas.push(arquivo.name+': '+erroTexto(e))}}
  return {enviados,falhas};
@@ -1547,6 +1547,15 @@ function m3Editar(r){
 function m3AdicionarFoto(){
  const el=document.createElement('div');el.className='item-foto';
  el.innerHTML='<label>Selecionar fotografia (JPG, PNG ou WEBP)</label><input type="file" accept="image/jpeg,image/png,image/webp" class="m3-foto-arquivo"><img hidden alt="Prévia da fotografia"><label>Descrição da fotografia</label><textarea class="m3-foto-descricao" rows="2" maxlength="2000" placeholder="Descreva a fotografia"></textarea><button type="button" class="secondary m3-foto-remover">Remover fotografia</button>';
+ const destino=document.createElement('select');destino.className='m3-foto-destino';
+ destino.append(new Option('Notificação',''));
+ const retornos=new Set((m3Editando?.ret||[]).map(retorno=>retorno.id));
+ for(const [titulo,autos] of [['Auto de Infração',m3Editando?.ai],['Auto de Embargo',m3Editando?.ae]]){
+  for(const auto of autos||[]){
+   if(retornos.has(auto.retorno_id))destino.append(new Option(titulo+' '+auto.numero_auto,auto.retorno_id+'|'+titulo+' '+auto.numero_auto));
+  }
+ }
+ const rotulo=document.createElement('label');rotulo.textContent='Anexar fotografia a';rotulo.append(destino);el.prepend(rotulo);
  const inp=el.querySelector('input'),img=el.querySelector('img');let url='';
  inp.addEventListener('change',()=>{if(url)URL.revokeObjectURL(url);url='';const f=inp.files[0];if(f){url=URL.createObjectURL(f);img.src=url;img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}});
  el.querySelector('.m3-foto-remover').addEventListener('click',()=>{if(url)URL.revokeObjectURL(url);el.remove()});
@@ -1556,14 +1565,23 @@ $('m3-fotos-adicionar').addEventListener('click',m3AdicionarFoto);
 $('m3-fotos-enviar').addEventListener('click',async()=>{
  if(!m3Editando||!usuarioAtual){status('m3-fotos-status','Abra novamente a notificação e faça login.',true);return}
  const id=m3Editando.n.id;
- const fotos=[...$('m3-fotos-lista').querySelectorAll('.item-foto')].map(el=>({arquivo:el.querySelector('.m3-foto-arquivo').files[0],descricao:el.querySelector('.m3-foto-descricao').value.trim()})).filter(f=>f.arquivo);
+ const fotos=[...$('m3-fotos-lista').querySelectorAll('.item-foto')].map(el=>({arquivo:el.querySelector('.m3-foto-arquivo').files[0],descricao:el.querySelector('.m3-foto-descricao').value.trim(),destino:el.querySelector('.m3-foto-destino').value,linha:el})).filter(f=>f.arquivo);
  if(!fotos.length){status('m3-fotos-status','Selecione ao menos uma fotografia.',true);return}
  if(!confirm('Enviar '+fotos.length+' fotografia(s) para a notificação '+m3Editando.n.numero_notificacao+'?'))return;
  const botao=$('m3-fotos-enviar');botao.disabled=true;let sucessos=0;const falhas=[];
  try{
   for(let i=0;i<fotos.length;i++){
    status('m3-fotos-status',`Enviando fotografia ${i+1} de ${fotos.length}...`);
-   try{await enviarFotoNotificacao(id,fotos[i].arquivo,fotos[i].descricao);sucessos++}
+   try{
+    const {arquivo,descricao,destino,linha}=fotos[i];
+    if(destino){
+     const [retornoId,rotulo]=destino.split('|');
+     const envio=await m2EnviarFotosRetorno(retornoId,id,[arquivo],rotulo+(descricao?' — '+descricao:''));
+     if(envio.falhas.length)throw Error(envio.falhas.join(' | '));
+    }else await enviarFotoNotificacao(id,arquivo,descricao);
+    linha.querySelector('.m3-foto-remover').click();
+    sucessos++;
+   }
    catch(e){falhas.push('Foto '+(i+1)+': '+erroTexto(e))}
   }
   if(falhas.length){status('m3-fotos-status',`${sucessos} foto(s) enviada(s). Falhas: ${falhas.join(' | ')}. Guarde as imagens originais.`,true)}
